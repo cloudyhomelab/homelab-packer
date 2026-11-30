@@ -12,8 +12,10 @@ destination:
       token_file: /run/secrets/forgejo-token
       user: github
       createorg: true
+      # false: gickup only creates each repository as a Forgejo pull mirror, and Forgejo pulls it
+      # on mirrorinterval; true would make gickup clone and push it on every run
       mirror:
-        enabled: true
+        enabled: false
         mirrorinterval: 8h0m0s
       visibility:
         repositories: private
