@@ -8,9 +8,6 @@
     - role: app_storage
       app_storage_apps:
         - forgejo
-
-    - role: app_idmap
-      app_idmap_apps:
         - gickup
 
     - role: binarycodes.homelab.systemd_app

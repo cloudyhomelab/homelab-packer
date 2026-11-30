@@ -1,10 +1,11 @@
-# Mirrors every repository the GitHub token can read into the Forgejo organization "github".
-# Forgejo then pulls each mirror on its own interval; gickup only adds repositories that are new.
 source:
   github:
     # no user: the token's own account, private repositories included
     - token_file: /run/secrets/github-token
       wiki: true
+      gists: true
+      # only the local destination stores them
+      issues: true
 
 destination:
   gitea:
@@ -12,6 +13,7 @@ destination:
       token_file: /run/secrets/forgejo-token
       user: github
       createorg: true
+      lfs: true
       # false: gickup only creates each repository as a Forgejo pull mirror, and Forgejo pulls it
       # on mirrorinterval; true would make gickup clone and push it on every run
       mirror:
@@ -20,5 +22,13 @@ destination:
       visibility:
         repositories: private
         organizations: private
+  local:
+    - path: /backup
+      structured: true
+      mirror: true
+      lfs: true
+      # no keep: each run updates the same clones; the NAS snapshots of the dataset are the history
+      keep: 0
+      zip: false
 
 cron: 0 3 * * *
