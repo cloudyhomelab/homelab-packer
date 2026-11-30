@@ -14,8 +14,8 @@ Image=gickup.image
 ReadOnly=true
 Volume=/srv/gickup/backup:/backup
 Volume=/var/app/gickup/config/gickup.yml:/gickup/conf.yml:ro
-Volume=/run/app/gickup/private/github-token:/run/secrets/github-token:ro,U
-Volume=/run/app/gickup/private/forgejo-token:/run/secrets/forgejo-token:ro,U
+Volume=/run/app/gickup/private/github-token.txt:/run/secrets/github-token:ro,U
+Volume=/run/app/gickup/private/forgejo-token.txt:/run/secrets/forgejo-token:ro,U
 
 [Service]
 Restart=always
