@@ -104,6 +104,15 @@ hermes-dashboard.cloudyhome.net {
 	}
 }
 
+git.cloudyhome.net {
+	import wildcard
+	import access_log
+
+	reverse_proxy forge.ip.cloudyhome.net:3000 {
+		import upstream
+	}
+}
+
 auth.cloudyhome.net {
 	import wildcard
 	import access_log
