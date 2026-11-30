@@ -1,0 +1,14 @@
+[Unit]
+Description=Sync the Forgejo pocket-id login source
+After=forgejo.service
+Requires=forgejo.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+EnvironmentFile=/var/app/forgejo/config/forgejo.env
+EnvironmentFile=/run/app/forgejo/private/oauth2.env
+ExecStart=/bin/sh /var/app/forgejo/config/oidc-source.sh
+
+[Install]
+WantedBy=multi-user.target

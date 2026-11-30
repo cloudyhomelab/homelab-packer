@@ -34,6 +34,7 @@ images:
                     - dns-resolver
                     - dns-secondary
                     - edge
+                    - forge
                     - homeassistant
                     - identity
                     - iot-ingress-control

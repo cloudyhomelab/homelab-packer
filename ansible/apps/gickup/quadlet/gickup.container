@@ -1,0 +1,25 @@
+[Unit]
+Description=Gickup GitHub mirror sync
+Wants=network-online.target
+After=network-online.target gickup-storage.service
+Requires=gickup-storage.service
+
+[Container]
+SubUIDMap=gickup
+SubGIDMap=gickup
+# root in the container gets no override on NFS; the server checks the real owner
+User=1000:1000
+ContainerName=gickup
+Image=gickup.image
+ReadOnly=true
+Volume=/srv/gickup/backup:/backup
+Volume=/var/app/gickup/config/gickup.yml:/gickup/conf.yml:ro
+Volume=/run/app/gickup/private/github-token.txt:/run/secrets/github-token:ro,U
+Volume=/run/app/gickup/private/github-cloudyhomelab-token.txt:/run/secrets/github-cloudyhomelab-token:ro,U
+Volume=/run/app/gickup/private/forgejo-token.txt:/run/secrets/forgejo-token:ro,U
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -118,9 +118,12 @@ An app's files are part of `CHECK_HASH` for every image whose playbook deploys i
 Secrets never go in `config/`, a Quadlet or a playbook, and nothing is decrypted while Ansible runs.
 They go in `private/`, encrypted:
 
-- key-value and YAML files as `<name>.sops.env` or `<name>.sops.yml`, encrypted with `sops -e -i`
-  (`ansible/.sops.yaml` has the rule for `apps/*/private/`)
-- anything else as `<name>.age`, encrypted with `age` to the same recipient
+- as `<name>.sops.<ext>`, encrypted with `sops -e -i` (`ansible/.sops.yaml` has the rule for
+  `apps/*/private/`):
+  - `.env`, `.yaml`, `.yml`, `.json` and `.ini` are encrypted value by value
+  - any other extension is encrypted whole and decrypts to the raw content, e.g. a bare token in
+    `<name>.sops.txt`
+- or as `<name>.age`, encrypted with `age` to the same recipient
 
 They are baked into the image still encrypted. On the VM, before any of the app's units start,
 `homelab-private-decrypt@<app>.service` decrypts them with `/etc/homelab/age.key` into

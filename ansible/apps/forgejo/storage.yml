@@ -1,0 +1,6 @@
+datasets:
+  db:
+    owner: "70:70"
+    recordsize: 32K
+  data:
+    owner: "1000:1000"

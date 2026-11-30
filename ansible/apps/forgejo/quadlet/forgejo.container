@@ -1,0 +1,30 @@
+[Unit]
+Description=Forgejo
+After=forgejo-database.service forgejo-storage.service
+Requires=forgejo-database.service forgejo-storage.service
+
+[Container]
+SubUIDMap=forgejo
+SubGIDMap=forgejo
+User=1000:1000
+ContainerName=forgejo
+Image=forgejo.image
+Network=forgejo.network
+# app.ini lives in the data dataset: Forgejo writes its generated INTERNAL_TOKEN and JWT secrets there
+Volume=/srv/forgejo/data:/var/lib/gitea
+PublishPort=3000:3000
+PublishPort=2222:2222
+EnvironmentFile=/var/app/forgejo/config/forgejo.env
+EnvironmentFile=/run/app/forgejo/private/db.env
+EnvironmentFile=/run/app/forgejo/private/forgejo.env
+HealthCmd=curl -fsS -o /dev/null http://127.0.0.1:3000/api/healthz
+HealthInterval=30s
+HealthStartPeriod=2m
+HealthRetries=5
+Notify=healthy
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

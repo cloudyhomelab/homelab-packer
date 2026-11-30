@@ -1,0 +1,40 @@
+# A fine-grained token has one owner, so each GitHub owner is its own entry. Without a user,
+# gickup lists every repository the token can read, private ones included.
+source:
+  github:
+    - token_file: /run/secrets/github-token
+      wiki: true
+      gists: true
+      # only the local destination stores them
+      issues: true
+    # gists belong to accounts, so the organization has none
+    - token_file: /run/secrets/github-cloudyhomelab-token
+      wiki: true
+      issues: true
+
+destination:
+  gitea:
+    - url: https://git.cloudyhome.net
+      token_file: /run/secrets/forgejo-token
+      # no user: each mirror goes to a Forgejo organization named after its GitHub owner, so the
+      # same repository name under two owners cannot collide
+      createorg: true
+      lfs: true
+      # false: gickup only creates each repository as a Forgejo pull mirror, and Forgejo pulls it
+      # on mirrorinterval; true would make gickup clone and push it on every run
+      mirror:
+        enabled: false
+        mirrorinterval: 8h0m0s
+      visibility:
+        repositories: private
+        organizations: private
+  local:
+    - path: /backup
+      structured: true
+      mirror: true
+      lfs: true
+      # no keep: each run updates the same clones; the NAS snapshots of the dataset are the history
+      keep: 0
+      zip: false
+
+cron: 0 3 * * *

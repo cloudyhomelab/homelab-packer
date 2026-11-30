@@ -17,3 +17,5 @@ slots:
   hermes: 12
   miniflux: 13
   pocket-id: 14
+  forgejo: 15
+  gickup: 16
