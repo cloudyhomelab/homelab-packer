@@ -1,0 +1,22 @@
+# Mirrors every repository the GitHub token can read into the Forgejo organization "github".
+# Forgejo then pulls each mirror on its own interval; gickup only adds repositories that are new.
+source:
+  github:
+    # no user: the token's own account, private repositories included
+    - token_file: /run/secrets/github-token
+      wiki: true
+
+destination:
+  gitea:
+    - url: https://git.cloudyhome.net
+      token_file: /run/secrets/forgejo-token
+      user: github
+      createorg: true
+      mirror:
+        enabled: true
+        mirrorinterval: 8h0m0s
+      visibility:
+        repositories: private
+        organizations: private
+
+cron: 0 3 * * *

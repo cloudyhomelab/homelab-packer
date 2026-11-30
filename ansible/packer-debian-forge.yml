@@ -1,0 +1,36 @@
+- name: configure the forge
+  hosts: all
+  become: true
+  vars:
+    systemd_app_apps_dir: "{{ playbook_dir }}/apps"
+    systemd_app_slice: cloudyhome
+  roles:
+    - role: app_storage
+      app_storage_apps:
+        - forgejo
+
+    - role: app_idmap
+      app_idmap_apps:
+        - gickup
+
+    - role: binarycodes.homelab.systemd_app
+      systemd_app_kind: source
+      systemd_app_name: forgejo
+
+    - role: binarycodes.homelab.systemd_app
+      systemd_app_kind: source
+      systemd_app_name: gickup
+
+    - role: nftables_dropins
+
+    - role: cloudyhome_readiness
+      cloudyhome_readiness_units:
+        - forgejo-database.service
+        - forgejo.service
+        - gickup.service
+
+  tasks:
+    - name: enable the pocket-id login source sync
+      ansible.builtin.systemd:
+        name: forgejo-oidc.service
+        enabled: true

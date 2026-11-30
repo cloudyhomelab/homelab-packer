@@ -1,0 +1,21 @@
+[Unit]
+Description=Gickup GitHub mirror sync
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+SubUIDMap=gickup
+SubGIDMap=gickup
+User=65534:65534
+ContainerName=gickup
+Image=gickup.image
+ReadOnly=true
+Volume=/var/app/gickup/config/gickup.yml:/gickup/conf.yml:ro
+Volume=/run/app/gickup/private/github-token:/run/secrets/github-token:ro,U
+Volume=/run/app/gickup/private/forgejo-token:/run/secrets/forgejo-token:ro,U
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
