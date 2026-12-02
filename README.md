@@ -49,6 +49,10 @@ uv run pytest
 
 `-v` on `build` and `publish` streams Packer output while building.
 
+Downloads that outlive a checkout live under `${XDG_CACHE_HOME:-~/.cache}/imagectl`: Packer's
+cache (`PACKER_CACHE_DIR` overrides it), the grype DB, and one Ansible collections install per
+content of `ansible/requirements.yml`. `clean` leaves them alone.
+
 `build` of an image needs its parent published; it builds on the parent's `latest.json`. An
 upstream node is published like an image: its build downloads the pin from upstream and checks it
 against the pinned checksum, so no image build depends on the upstream still hosting that version.

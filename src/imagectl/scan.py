@@ -7,6 +7,8 @@ import subprocess
 import threading
 from pathlib import Path
 
+from . import cache
+
 GRYPE = "grype"
 # the publish workflow copies what is between these lines into the job summary
 BEGIN = "--- vulnerabilities"
@@ -18,7 +20,11 @@ _lock = threading.Lock()
 
 def scan(sbom_path: Path) -> str:
     """grype's findings table, or why there is none."""
-    env = {**os.environ, "GRYPE_CHECK_FOR_APP_UPDATE": "false"}
+    env = {
+        **os.environ,
+        "GRYPE_CHECK_FOR_APP_UPDATE": "false",
+        "GRYPE_DB_CACHE_DIR": str(cache.root() / "grype"),
+    }
     # a finding without a fix leaves nothing to do: no rebuild or version bump clears it
     cmd = [GRYPE, f"sbom:{sbom_path}", "--only-fixed", "--quiet", "--output", "table"]
     with _lock:
