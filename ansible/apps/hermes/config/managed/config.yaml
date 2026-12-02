@@ -27,3 +27,7 @@ dashboard:
   public_url: https://hermes-dashboard.cloudyhome.net
   trusted_proxies:
     - 10.88.16.102
+
+# Kanban is not in use; no board polling for chat notifications
+kanban:
+  notify_in_gateway: false

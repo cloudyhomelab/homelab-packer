@@ -8,8 +8,12 @@ SubUIDMap=hermes
 SubGIDMap=hermes
 ContainerName=hermes
 Image=hermes.image
-Exec=gateway run
+# the journal is the lasting copy of the logs, at the level the log files use
+Exec=gateway run -v
 Volume=/srv/hermes/home:/opt/data
+# keeps the constant log writes off the NAS; 1777 so the non-root runtime user can write;
+# 64m holds a full set of rotated logs
+Tmpfs=/opt/data/logs:rw,nosuid,nodev,noexec,size=64m,mode=1777
 Volume=/var/app/hermes/config/managed:/etc/hermes-managed:ro
 Environment=HERMES_MANAGED_DIR=/etc/hermes-managed
 Environment=HERMES_DASHBOARD=1
