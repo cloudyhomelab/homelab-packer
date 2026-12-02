@@ -1,11 +1,11 @@
 ---
-controlplane_version: "0.4.0"
+controlplane_version: "1.0.0"
 controlplane_rpm_release: "1"
 # keyed by the architecture in the release's package file name
 controlplane_sha256:
   deb:
-    amd64: "e418b542d93e6ebcb768ff39f26eb1e592f28c7b552540f42df748faa21492bf"
-    arm64: "6d3406e6aee49b7c5c1a885cac2ebcb9f71721e2b4e7e3561544f3bab8cc04ad"
+    amd64: "4972c1b29c5a03587face492a575f3c39a6312e01ff88707bfb26a2e889370fe"
+    arm64: "c45a8661247ccc85bb51a9c7336b7ac64ef0069face833cf4cd7359a0368f344"
   rpm:
-    x86_64: "83771f3a04b3f79ee9bcc6ae589c6fa276970e22b9dd04bf4664d06b18b0aecb"
-    aarch64: "485b820d9f9c2ccdb88e4f7dbdb3d7cb09ffa22aae182ef23f24fcfe45e50906"
+    x86_64: "c082e6688ea53a8159400c96fed56e66c197611d34efa4f6a0e7b80c3609c205"
+    aarch64: "eb372f2fc08858fd2dbb1336ac9150f2436aef7584d9fc3d09bbefd1ba5f8baa"

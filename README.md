@@ -196,7 +196,7 @@ it its range and its containers' ID lines.
 
 CI is the only publisher. `plan`, `publish` and `validate` do not run `imagectl` on the runner:
 they call the control plane on the `controlplane` image, which runs the matching catalog action
-(`ansible/apps/controlplane/config/catalog.yml`) on its own host.
+(`ansible/apps/controlplane/config/`) on its own host.
 
 - `build-and-publish-images` runs on every push to `main` and hourly. Its `plan` job writes
   `imagectl plan` to the run summary; when something is due, its `publish` job waits for approval

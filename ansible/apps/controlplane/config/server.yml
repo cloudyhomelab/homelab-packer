@@ -1,0 +1,5 @@
+oidc_audience: controlplane_cloudyhome
+
+owners:
+  # public repositories: approvals are readable without a token
+  cloudyhomelab: {}
