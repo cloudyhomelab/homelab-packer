@@ -416,9 +416,20 @@
             "type": "prometheus",
             "uid": "prometheus"
           }
+        },
+        {
+          "refId": "J",
+          "expr": "max by (device) (increase(smartctl_device_attribute{instance=~\"$instance\", device=~\"$device\", attribute_value_type=\"raw\", attribute_name=~\"Load_Cycle_Count\"}[1d]) and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
         }
       ],
-      "description": "Current SMART values per spinning disk; a disk in standby keeps its last reading. ATA errors is the drive's error log count; the sector columns are raw counts.",
+      "description": "Current SMART values per spinning disk; a disk in standby keeps its last reading. ATA errors is the drive's error log count; the sector columns are raw counts; Load cycles is head load/unload cycles over the last day.",
       "fieldConfig": {
         "defaults": {
           "noValue": "–"
@@ -695,7 +706,8 @@
               "Time 6": true,
               "Time 7": true,
               "Time 8": true,
-              "Time 9": true
+              "Time 9": true,
+              "Time 10": true
             },
             "indexByName": {
               "device": 0,
@@ -706,10 +718,11 @@
               "Value #C": 5,
               "Value #D": 6,
               "Value #E": 7,
-              "Value #F": 8,
-              "Value #G": 9,
-              "Value #H": 10,
-              "Value #I": 11
+              "Value #J": 8,
+              "Value #F": 9,
+              "Value #G": 10,
+              "Value #H": 11,
+              "Value #I": 12
             },
             "renameByName": {
               "device": "Device",
@@ -723,7 +736,8 @@
               "Value #F": "Capacity",
               "Value #G": "Reallocated",
               "Value #H": "Pending",
-              "Value #I": "Uncorrectable"
+              "Value #I": "Uncorrectable",
+              "Value #J": "Load cycles (24h)"
             }
           }
         }
