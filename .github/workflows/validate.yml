@@ -22,21 +22,21 @@ jobs:
 
     steps:
       - name: validate
-        uses: cloudyhomelab/control-plane/action@4076206bf56354105de616ab3914fcbd21165bcd # v0.2.1
+        uses: cloudyhomelab/control-plane/action@ad3a658f272c7904ac51750ce5d631dff12ad575 # v1.0.0
         with:
           server: ${{ env.CP_SERVER }}
           audience: ${{ env.CP_AUDIENCE }}
-          action: images.validate
+          action: homelab-packer.validate
           ref: ${{ github.ref }}
 
       - name: plan
         id: plan
         if: ${{ !cancelled() }}
-        uses: cloudyhomelab/control-plane/action@4076206bf56354105de616ab3914fcbd21165bcd # v0.2.1
+        uses: cloudyhomelab/control-plane/action@ad3a658f272c7904ac51750ce5d631dff12ad575 # v1.0.0
         with:
           server: ${{ env.CP_SERVER }}
           audience: ${{ env.CP_AUDIENCE }}
-          action: images.plan
+          action: homelab-packer.plan
           ref: ${{ github.ref }}
 
       - name: plan summary
