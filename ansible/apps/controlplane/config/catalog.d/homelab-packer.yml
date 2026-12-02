@@ -1,0 +1,33 @@
+repo:
+  url: https://github.com/cloudyhomelab/homelab-packer.git
+  github: cloudyhomelab/homelab-packer
+
+actions:
+  plan:
+    description: imagectl plan
+    allowed_refs: ["refs/heads/main", "refs/pull/*/merge"]
+    require_ref_match: true
+    timeout: 10m
+    steps:
+      - [/usr/local/bin/uv, run, imagectl, plan]
+
+  validate:
+    description: imagectl validate of a pull request
+    allowed_refs: ["refs/pull/*/merge"]
+    require_ref_match: true
+    timeout: 30m
+    steps:
+      - [/usr/local/bin/uv, run, imagectl, validate]
+
+  publish:
+    description: build and publish every due image
+    env_profile: s3_publish
+    allowed_refs: ["refs/heads/main"]
+    require_ref_match: true
+    lock: homelab-packer-publish
+    timeout: 6h
+    steps:
+      - [/usr/local/bin/uv, run, imagectl, publish, -v]
+    allow:
+      - ref: refs/heads/main
+        environment: publish
