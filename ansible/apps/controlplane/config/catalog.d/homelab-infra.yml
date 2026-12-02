@@ -1,0 +1,14 @@
+repo:
+  url: https://github.com/cloudyhomelab/homelab-infra.git
+  github: cloudyhomelab/homelab-infra
+
+actions:
+  update-images:
+    description: pin every workload to its newest image build, printed as a diff
+    allowed_refs: ["refs/heads/main"]
+    require_ref_match: true
+    timeout: 10m
+    steps:
+      - [/usr/bin/just, update-images]
+      # the checkout is deleted with the job; the caller applies this diff
+      - [/usr/bin/git, diff, --no-color, --no-ext-diff]

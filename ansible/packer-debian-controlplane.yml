@@ -21,6 +21,8 @@
 
     - role: homelab_packer_runner
 
+    - role: homelab_infra_runner
+
     - role: binarycodes.homelab.systemd_app
       systemd_app_kind: source
       systemd_app_name: controlplane
