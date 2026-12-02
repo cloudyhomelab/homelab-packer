@@ -3,7 +3,7 @@
 		# edge-ctl; a PROXY header from any other source is ignored, not trusted
 		listener_wrappers {
 			proxy_protocol {
-				allow 10.88.0.211/32
+				allow 10.88.0.60/32
 			}
 			tls
 		}
