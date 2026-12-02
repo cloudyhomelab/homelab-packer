@@ -24,6 +24,8 @@
   binarycodes.homelab.external_package:
     name: terramate
     version: "{{ homelab_infra_runner_terramate_package_version }}"
-    url: >-
-      https://github.com/terramate-io/terramate/releases/download/v{{ homelab_infra_runner_terramate_version }}/{{ homelab_infra_runner_terramate_package_file }}
+    url: "{{ homelab_infra_runner_terramate_release }}/{{ homelab_infra_runner_terramate_package_file }}"
     checksum: "sha256:{{ homelab_infra_runner_terramate_package_sha256 }}"
+  vars:
+    homelab_infra_runner_terramate_release: >-
+      https://github.com/terramate-io/terramate/releases/download/v{{ homelab_infra_runner_terramate_version }}
