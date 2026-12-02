@@ -35,7 +35,7 @@ jobs:
         with:
           server: ${{ env.CP_SERVER }}
           audience: ${{ env.CP_AUDIENCE }}
-          action: images.plan
+          action: homelab-packer.plan
           ref: ${{ github.ref }}
 
       - name: summary
@@ -81,7 +81,7 @@ jobs:
         with:
           server: ${{ env.CP_SERVER }}
           audience: ${{ env.CP_AUDIENCE }}
-          action: images.publish
+          action: homelab-packer.publish
           ref: ${{ github.ref }}
 
       # also after a failed publish: the images published before it were scanned

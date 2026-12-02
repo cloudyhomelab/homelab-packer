@@ -26,7 +26,7 @@ jobs:
         with:
           server: ${{ env.CP_SERVER }}
           audience: ${{ env.CP_AUDIENCE }}
-          action: images.validate
+          action: homelab-packer.validate
           ref: ${{ github.ref }}
 
       - name: plan
@@ -36,7 +36,7 @@ jobs:
         with:
           server: ${{ env.CP_SERVER }}
           audience: ${{ env.CP_AUDIENCE }}
-          action: images.plan
+          action: homelab-packer.plan
           ref: ${{ github.ref }}
 
       - name: plan summary
