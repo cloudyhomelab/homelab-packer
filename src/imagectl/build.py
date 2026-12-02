@@ -19,12 +19,14 @@ from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import check_hash, packer, storage, userns
+from . import cache, check_hash, packer, storage, userns
 from .catalog import Catalog, Image, Source
 from .preflight import Latest, source_from_latest
 from .publish import Build
 
 BUILD_DIR = "build"
+# hex digits of the requirements hash that name a collections cache dir
+COLLECTIONS_KEY_LENGTH = 16
 CACHE_ENTRY_RE = re.compile(r"^([0-9a-f]{40})\.")
 
 LatestReader = Callable[[Image], "Latest | None"]
@@ -114,16 +116,20 @@ def build_root(root: Path) -> Path:
     return root / BUILD_DIR
 
 
-def packer_cache_dir(root: Path) -> Path:
+def packer_cache_dir() -> Path:
     configured = os.environ.get("PACKER_CACHE_DIR")
-    path = Path(configured) if configured else build_root(root) / ".cache" / "packer"
+    path = Path(configured) if configured else cache.root() / "packer"
     path = path.resolve()
     path.mkdir(parents=True, exist_ok=True)
     return path
 
 
 def collections_dir(root: Path) -> Path:
-    return (build_root(root) / ".cache" / "collections").resolve()
+    # keyed by content, so jobs at different commits share it without replacing each other's install
+    requirements = root / packer.ANSIBLE_DIR / "requirements.yml"
+    content = requirements.read_bytes() if requirements.is_file() else b""
+    key = hashlib.sha256(content).hexdigest()[:COLLECTIONS_KEY_LENGTH]
+    return (cache.root() / "collections" / key).resolve()
 
 
 @contextmanager
@@ -178,26 +184,39 @@ def run_logged(
 
 
 def install_collections(root: Path) -> Path:
-    """Install ansible/requirements.yml once per run into build/.cache/collections."""
+    """Install ansible/requirements.yml into its cache dir, unless an earlier run already did."""
     target = collections_dir(root)
-    target.mkdir(parents=True, exist_ok=True)
-    requirements = root / packer.ANSIBLE_DIR / "requirements.yml"
-    if requirements.is_file():
-        subprocess.run(
-            [
-                "ansible-galaxy",
-                "collection",
-                "install",
-                "-r",
-                str(requirements),
-                "-p",
-                str(target),
-            ],
-            cwd=root,
-            env={**os.environ, "ANSIBLE_COLLECTIONS_PATH": str(target)},
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
+    if target.is_dir():
+        return target
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # staged and renamed into place, so a dir under the final name is always a complete install
+    staging = Path(tempfile.mkdtemp(prefix=".install-", dir=target.parent))
+    try:
+        requirements = root / packer.ANSIBLE_DIR / "requirements.yml"
+        if requirements.is_file():
+            subprocess.run(
+                [
+                    "ansible-galaxy",
+                    "collection",
+                    "install",
+                    "-r",
+                    str(requirements),
+                    "-p",
+                    str(staging),
+                ],
+                cwd=root,
+                env={**os.environ, "ANSIBLE_COLLECTIONS_PATH": str(staging)},
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+        try:
+            staging.rename(target)
+        except OSError:
+            # a concurrent run installed the same requirements first
+            if not target.is_dir():
+                raise
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
     return target
 
 
@@ -334,7 +353,7 @@ def run_build(
         except FileExistsError:
             raise BuildError(f"{build_dir} already exists") from None
         log_path = build_dir / "packer.log"
-        env = packer.environment(root, packer_cache_dir(root), collections_dir(root))
+        env = packer.environment(root, packer_cache_dir(), collections_dir(root))
 
         with tempfile.TemporaryDirectory(prefix=f"imagectl-{image.name}-") as tmp:
             inputs = packer.BuildInputs(

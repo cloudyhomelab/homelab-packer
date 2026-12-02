@@ -202,7 +202,7 @@ def cmd_validate(
     global_ok = True
 
     collections = build.install_collections(root)
-    env = packer.environment(root, build.packer_cache_dir(root), collections)
+    env = packer.environment(root, build.packer_cache_dir(), collections)
     build.packer_init(root, targets, env)
 
     if (root / "upstream").is_dir():
@@ -337,7 +337,7 @@ def cmd_build(
     catalog = project()
     root = catalog.root
     target = catalog.get(image)
-    env = packer.environment(root, build.packer_cache_dir(root), build.install_collections(root))
+    env = packer.environment(root, build.packer_cache_dir(), build.install_collections(root))
     build.packer_init(root, [target], env)
     build.stop.install()
     try:
@@ -403,7 +403,7 @@ def cmd_publish(
     hash_errors(hashes)
 
     removed = build.prune_packer_cache(
-        build.packer_cache_dir(root), build.current_checksums(catalog, latest)
+        build.packer_cache_dir(), build.current_checksums(catalog, latest)
     )
     for name in removed:
         print(f"packer cache: removed {name}")
@@ -411,7 +411,7 @@ def cmd_publish(
         return 1 if hashes.errors else 0
 
     due_images = [catalog.get(d.image) for d in due]
-    env = packer.environment(root, build.packer_cache_dir(root), build.install_collections(root))
+    env = packer.environment(root, build.packer_cache_dir(), build.install_collections(root))
     build.packer_init(root, due_images, env)
 
     def publisher(result: publish.Build, image_path: Path, sbom_path: Path | None) -> None:
