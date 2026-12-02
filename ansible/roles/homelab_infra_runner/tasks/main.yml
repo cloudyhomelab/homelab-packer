@@ -1,0 +1,29 @@
+---
+- name: load the platform vars
+  ansible.builtin.include_vars: "{{ lookup('ansible.builtin.first_found', homelab_infra_runner_platform_vars) }}"
+  vars:
+    homelab_infra_runner_platform_vars:
+      files:
+        - "{{ ansible_facts['distribution'] }}-{{ ansible_facts['distribution_release'] }}.yml"
+        - "{{ ansible_facts['distribution'] }}-{{ ansible_facts['distribution_major_version'] }}.yml"
+        - "{{ ansible_facts['distribution'] }}.yml"
+        - "{{ ansible_facts['os_family'] }}.yml"
+      paths:
+        - "{{ role_path }}/vars"
+
+- name: install packages
+  ansible.builtin.package:
+    name:
+      - curl
+      - git
+      - jq
+      - just
+    state: present
+
+- name: install terramate
+  binarycodes.homelab.external_package:
+    name: terramate
+    version: "{{ homelab_infra_runner_terramate_package_version }}"
+    url: >-
+      https://github.com/terramate-io/terramate/releases/download/v{{ homelab_infra_runner_terramate_version }}/{{ homelab_infra_runner_terramate_package_file }}
+    checksum: "sha256:{{ homelab_infra_runner_terramate_package_sha256 }}"

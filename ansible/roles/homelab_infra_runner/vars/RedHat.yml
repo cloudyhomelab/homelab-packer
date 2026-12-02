@@ -1,0 +1,6 @@
+---
+homelab_infra_runner_terramate_package_version: >-
+  {{ homelab_infra_runner_terramate_version }}-{{ homelab_infra_runner_terramate_rpm_release }}
+homelab_infra_runner_terramate_package_file: >-
+  terramate_{{ homelab_infra_runner_terramate_version }}_linux_{{ normalized_arch }}.rpm
+homelab_infra_runner_terramate_package_sha256: "{{ homelab_infra_runner_terramate_sha256.rpm[normalized_arch] }}"
