@@ -1,2 +1,2 @@
 [Image]
-Image=docker.io/dialmaster/youtarr:v1.96.0@sha256:cc8d3115098b90b653bcf47c0e34433f799f75a6911d1857710ba71a03336f17
+Image=docker.io/dialmaster/youtarr:v1.97.1@sha256:81a4818d55bbc3c208617a8d57b9678f6a6417ffc89657416c12f9133ffb91bc
