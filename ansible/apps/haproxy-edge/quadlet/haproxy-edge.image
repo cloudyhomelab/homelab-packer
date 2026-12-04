@@ -1,2 +1,2 @@
 [Image]
-Image=docker.io/library/haproxy:3.4@sha256:3e4e390ccc7208326607be371f4d14f6296af5cdb414315fadff50c5d785a478
+Image=docker.io/library/haproxy:3.5@sha256:963e56e93ee970ee2d1c88fe32664d274259e3b21ade20c3a87f98a30f410290
