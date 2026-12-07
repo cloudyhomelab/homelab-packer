@@ -29,3 +29,10 @@
     - role: cloudyhome_readiness
       cloudyhome_readiness_units:
         - haproxy-edge.service
+
+  post_tasks:
+    # enabled, not started: the fetch needs the age key, which the vm gets at boot
+    - name: enable the haproxy-edge certificate fetch timer at boot
+      ansible.builtin.systemd:
+        name: haproxy-edge-cert.timer
+        enabled: true

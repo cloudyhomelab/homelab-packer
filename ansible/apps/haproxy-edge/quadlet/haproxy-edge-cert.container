@@ -1,0 +1,25 @@
+[Unit]
+Description=Fetch the wildcard certificate and reload haproxy-edge when it changed
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+ContainerName=haproxy-edge-cert
+Image=haproxy-edge-rclone.image
+# haproxy's UID in its image, which reads the key
+User=99:99
+EnvironmentFile=/var/app/haproxy-edge/config/rclone.env
+EnvironmentFile=/run/app/haproxy-edge/private/s3.env
+Volume=haproxy-edge-certs.volume:/certs:U
+PodmanArgs=--umask=0077
+ReadOnly=true
+LogDriver=journald
+# exits 9 when nothing was copied, so 0 means a new certificate
+Exec=copy certs:acme-certs /certs --checksum --error-on-no-transfer
+
+[Service]
+Type=oneshot
+TimeoutStartSec=10min
+SuccessExitStatus=9
+# reset-failed: a haproxy that gave up on a missing certificate comes back once one arrives
+ExecStopPost=/bin/sh -c 'if [ "$$EXIT_STATUS" = 0 ]; then systemctl reset-failed haproxy-edge.service; systemctl --no-block reload-or-restart haproxy-edge.service; fi'
