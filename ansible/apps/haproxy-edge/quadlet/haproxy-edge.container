@@ -1,14 +1,18 @@
 [Unit]
-Description=HAProxy Edge (TLS passthrough + SNI routing)
+Description=HAProxy Edge (TLS termination + Host routing)
 Wants=network-online.target
 After=network-online.target
 StartLimitBurst=5
 StartLimitIntervalSec=300
 
 [Container]
+ContainerName=haproxy-edge
 Image=haproxy-edge.image
+# the certificate fetch writes the key owner-only for this UID
+User=99:99
 Network=host
-Volume=/var/app/haproxy-edge/config/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+Volume=/var/app/haproxy-edge/config:/usr/local/etc/haproxy:ro
+Volume=haproxy-edge-certs.volume:/certs:ro
 ReadOnly=true
 LogDriver=journald
 AddCapability=CAP_NET_BIND_SERVICE
@@ -16,6 +20,7 @@ AddCapability=CAP_NET_BIND_SERVICE
 [Service]
 Restart=always
 RestartSec=5
+ExecReload=/usr/bin/podman kill --signal USR2 haproxy-edge
 
 [Install]
 WantedBy=multi-user.target

@@ -1,0 +1,28 @@
+[Unit]
+Description=Fetch the wildcard certificate before the first start of haproxy-edge
+Before=haproxy-edge.service
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+ContainerName=haproxy-edge-cert-seed
+Image=haproxy-edge-rclone.image
+# haproxy's UID in its image, which reads the key
+User=99:99
+EnvironmentFile=/var/app/haproxy-edge/config/rclone.env
+EnvironmentFile=/run/app/haproxy-edge/private/s3.env
+Volume=haproxy-edge-certs.volume:/certs:U
+PodmanArgs=--umask=0077
+ReadOnly=true
+LogDriver=journald
+# only an empty volume waits for S3; a reboot starts haproxy from the local copy
+Entrypoint=/bin/sh
+Exec=-c "test -f /certs/_.cloudyhome.net.key || exec rclone copy certs:acme-certs /certs --checksum"
+
+[Service]
+Type=oneshot
+# the longest a first boot without S3 holds haproxy; the hourly fetch keeps trying after
+TimeoutStartSec=2min
+
+[Install]
+WantedBy=haproxy-edge.service
