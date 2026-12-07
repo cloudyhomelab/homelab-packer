@@ -1,28 +1,28 @@
 # host → backend; a host not listed here is rejected
-gateway.cloudyhome.net          mgmt_caddy
-nas.cloudyhome.net              mgmt_caddy
-netbox.cloudyhome.net           mgmt_caddy
-proxmox.cloudyhome.net          mgmt_caddy
-pve-edge.cloudyhome.net         mgmt_caddy
-pve-infra.cloudyhome.net        mgmt_caddy
-s3-api.cloudyhome.net           mgmt_caddy
-s3.cloudyhome.net               mgmt_caddy
-sw1.cloudyhome.net              mgmt_caddy
-uos.cloudyhome.net              mgmt_caddy
+gateway.cloudyhome.net          mgmt_ingress
+nas.cloudyhome.net              mgmt_ingress
+netbox.cloudyhome.net           mgmt_ingress
+proxmox.cloudyhome.net          mgmt_ingress
+pve-edge.cloudyhome.net         mgmt_ingress
+pve-infra.cloudyhome.net        mgmt_ingress
+s3-api.cloudyhome.net           mgmt_ingress
+s3.cloudyhome.net               mgmt_ingress
+sw1.cloudyhome.net              mgmt_ingress
+uos.cloudyhome.net              mgmt_ingress
 
-audiobookshelf.cloudyhome.net   lab_caddy
-auth.cloudyhome.net             lab_caddy
-git.cloudyhome.net              lab_caddy
-hermes-dashboard.cloudyhome.net lab_caddy
-hermes.cloudyhome.net           lab_caddy
-immich-frame.cloudyhome.net     lab_caddy
-immich.cloudyhome.net           lab_caddy
-jellyfin.cloudyhome.net         lab_caddy
-rss.cloudyhome.net              lab_caddy
-youtarr.cloudyhome.net          lab_caddy
+audiobookshelf.cloudyhome.net   lab_ingress
+auth.cloudyhome.net             lab_ingress
+git.cloudyhome.net              lab_ingress
+hermes-dashboard.cloudyhome.net lab_ingress
+hermes.cloudyhome.net           lab_ingress
+immich-frame.cloudyhome.net     lab_ingress
+immich.cloudyhome.net           lab_ingress
+jellyfin.cloudyhome.net         lab_ingress
+rss.cloudyhome.net              lab_ingress
+youtarr.cloudyhome.net          lab_ingress
 
-homeassistant.cloudyhome.net    iot_caddy
+homeassistant.cloudyhome.net    iot_ingress
 
-grafana.cloudyhome.net          observability_caddy
-loki.cloudyhome.net             observability_caddy
-prometheus.cloudyhome.net       observability_caddy
+grafana.cloudyhome.net          observability_ingress
+loki.cloudyhome.net             observability_ingress
+prometheus.cloudyhome.net       observability_ingress
