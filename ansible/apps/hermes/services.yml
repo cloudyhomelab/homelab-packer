@@ -1,0 +1,5 @@
+services:
+  hermes:
+    port: 9120
+  hermes-dashboard:
+    port: 9119

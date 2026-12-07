@@ -7,6 +7,7 @@ from botocore.stub import Stubber
 from typer.testing import CliRunner
 
 from imagectl import cli, publish
+from imagectl.catalog import load
 
 runner = CliRunner()
 
@@ -131,6 +132,40 @@ def test_storage_lists_the_datasets(in_root):
 
     result = imagectl("storage", "debian-base")
     assert result.stdout == "debian-base mounts no storage\n"
+
+
+def test_services_lists_the_services(in_root):
+    ansible = in_root / "ansible"
+    (ansible / "apps" / "web").mkdir(parents=True)
+    (ansible / "apps" / "web" / "services.yml").write_text("services:\n  www:\n    port: 8080\n")
+    for image in load(in_root).built():
+        (ansible / f"{image.playbook}.yml").write_text(EMPTY_PLAYBOOK)
+    (ansible / "packer-debian-edge.yml").write_text(EDGE_PLAYBOOK)
+
+    result = imagectl("services", "debian-edge")
+    assert result.exit_code == 0, result.output
+    assert [line.split() for line in result.stdout.splitlines()] == [
+        ["APP", "SERVICE", "PORT"],
+        ["web", "www", "8080"],
+    ]
+
+    result = imagectl("services", "--json", "debian-edge")
+    assert json.loads(result.stdout) == [{"app": "web", "service": "www"}]
+
+    result = imagectl("services", "debian-base")
+    assert result.stdout == "debian-base serves no services\n"
+
+    result = imagectl("services")
+    assert result.exit_code == 0, result.output
+    lines = result.stdout.splitlines()
+    assert lines[0].split() == ["IMAGE", "APP", "SERVICE", "PORT"]
+    assert ["debian-edge", "web", "www", "8080"] in [line.split() for line in lines]
+    assert any(line.strip() == "debian-base" for line in lines)
+
+    result = imagectl("services", "--json")
+    by_image = json.loads(result.stdout)
+    assert by_image["debian-edge"] == [{"app": "web", "service": "www"}]
+    assert by_image["debian-base"] == []
 
 
 VERSIONS = [{"Key": "debian/debian-base/latest.json", "VersionId": "1"}]

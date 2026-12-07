@@ -269,10 +269,11 @@ def test_clean_of_an_image_being_built_fails_on_the_lock(tmp_path):
     assert (tmp_path / "build" / "debian-base" / "20260927-1200").is_dir()
 
 
-@pytest.mark.parametrize("module", ["storage", "userns"])
-def test_build_stops_before_packer_on_a_storage_or_range_problem(catalog, monkeypatch, module):
+@pytest.mark.parametrize("module", ["storage", "services", "userns"])
+def test_build_stops_before_packer_on_a_declaration_problem(catalog, monkeypatch, module):
     monkeypatch.setattr(build.packer, "missing_files", lambda root, image: [])
     monkeypatch.setattr(build.storage, "problems", lambda c: {})
+    monkeypatch.setattr(build.services, "problems", lambda c: {})
     monkeypatch.setattr(build.userns, "problems", lambda c: {})
     monkeypatch.setattr(getattr(build, module), "problems", lambda c: {"debian-edge": ["bad"]})
 

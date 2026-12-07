@@ -1,0 +1,5 @@
+services:
+  immich:
+    port: 2283
+  immich-frame:
+    port: 8080

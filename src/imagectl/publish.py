@@ -147,6 +147,8 @@ class Build:
     git: GitInfo
     # the datasets a VM of this image mounts, for whatever deploys it to create and export
     storage: tuple[dict[str, str], ...] = ()
+    # the services a VM of this image serves, for whatever deploys it to create DNS records
+    services: tuple[dict[str, str], ...] = ()
 
 
 def build_prefix(catalog: Catalog, build: Build) -> str:
@@ -170,6 +172,7 @@ def metadata(catalog: Catalog, build: Build, image_checksum: str) -> dict[str, o
         "IMAGE_URL": catalog.public_url(f"{build_prefix(catalog, build)}/{name}"),
         "IMAGE_CHECKSUM": image_checksum,
         "STORAGE": list(build.storage),
+        "SERVICES": list(build.services),
     }
 
 

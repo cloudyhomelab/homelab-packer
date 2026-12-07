@@ -31,6 +31,7 @@ Run from the project root:
 ```bash
 uv run imagectl list                          # the image tree
 uv run imagectl storage [--json] IMAGE        # the NFS datasets a VM of the image mounts
+uv run imagectl services [--json] [IMAGE]     # the services a VM of the image serves; all images by default
 uv run imagectl validate [IMAGE...]           # templates, scripts, driver, playbooks
 uv run imagectl plan                          # images that are due, and why
 uv run imagectl build [--keep] IMAGE          # local build, never published; --keep keeps the build dir
@@ -196,6 +197,23 @@ slot, that no dataset is declared twice for one image, and that the playbook run
 for exactly the apps it deploys with storage; for every app with a slot, that the playbook gives
 it its range and its containers' ID lines.
 
+## Services
+
+An app that serves a public hostname `<service>.cloudyhome.net` declares it in
+`ansible/apps/<app>/services.yml`, with the port the app serves it on:
+
+```yaml
+services:
+  immich:
+    port: 2283
+```
+
+`metadata.json` lists every service a VM of the image serves, its ancestors' included, under
+`SERVICES` (`app`, `service`), and `imagectl services IMAGE` prints the same from the checkout;
+without `IMAGE` it prints every image's.
+Whatever deploys the image creates the service's DNS records. `validate` checks the files and that
+no service is published by more than one image.
+
 ## Publishing
 
 CI is the only publisher. `plan`, `publish` and `validate` do not run `imagectl` on the runner:
@@ -216,7 +234,7 @@ The bucket and its anonymous read policy are set up outside the driver.
 
 Each build lands at `<bucket>/<os>/<image>/<build_version>/` with the qcow2, its `.sha512`, the
 CycloneDX SBOM `sbom.cdx.json` and `metadata.json`; an upstream node's build version is the
-upstream version, and it has no SBOM, `CHECK_HASH` or `STORAGE`; `<bucket>/<os>/<image>/latest.json` is a copy
+upstream version, and it has no SBOM, `CHECK_HASH`, `STORAGE` or `SERVICES`; `<bucket>/<os>/<image>/latest.json` is a copy
 of the newest `metadata.json`. `<bucket>/<os>/<image>/index.json` lists every build in S3 for that
 image, newest first, as
 `{"IMAGE": ..., "BUILDS": [<metadata.json>, ...]}`; consumers that mirror the published builds,
@@ -229,7 +247,7 @@ Pruning keeps the newest `retain_images` builds of an image, plus any build that
   e.g. `protected/<consumer>/<vm>.json` as `{"image_url": "<IMAGE_URL>", ...}`; other fields
   are ignored. Each consumer owns its files and keeps one per build it actually runs; a file
   without a string `image_url` stops pruning.
-Inside the image, `/etc/os-image-metadata` holds the same facts, without `STORAGE`.
+Inside the image, `/etc/os-image-metadata` holds the same facts, without `STORAGE` and `SERVICES`.
 
 The SBOM comes from syft, run in the build VM by `ansible/sbom.yml` after the image's playbook.
 syft and its output stay on a tmpfs that is removed afterwards, so neither ships in the image.

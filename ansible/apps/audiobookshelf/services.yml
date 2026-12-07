@@ -1,0 +1,3 @@
+services:
+  audiobookshelf:
+    port: 13378

@@ -1,0 +1,3 @@
+services:
+  auth:
+    port: 1411
