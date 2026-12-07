@@ -1,0 +1,7 @@
+services:
+  grafana:
+    port: 3000
+  prometheus:
+    port: 9090
+  loki:
+    port: 3100

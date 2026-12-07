@@ -23,6 +23,7 @@ from . import (
     required_roles,
     scan,
     security,
+    services,
     storage,
     testvm,
     upstream,
@@ -159,6 +160,57 @@ def cmd_storage(
     return 0
 
 
+@command("services")
+def cmd_services(
+    image: Annotated[
+        str | None,
+        typer.Argument(
+            metavar="[IMAGE]", help="The image to list. Default: all.", show_default=False
+        ),
+    ] = None,
+    as_json: Annotated[
+        bool, typer.Option("--json", help="Print the SERVICES list of metadata.json instead.")
+    ] = False,
+) -> int:
+    """List the services a VM of an image serves, its ancestors' included; without IMAGE, for
+    every image, as a tree like list.
+
+    Reads the checkout, not S3: the list the next publish of the image would carry.
+    """
+    catalog = project()
+    if image is not None:
+        served = services.image_services(catalog, catalog.get(image))
+        if as_json:
+            print(json.dumps([s.published() for s in served], indent=2))
+            return 0
+        if not served:
+            print(f"{image} serves no services")
+            return 0
+        rows = [["APP", "SERVICE", "PORT"]]
+        rows.extend([s.app, s.name, str(s.port)] for s in served)
+        print(table(rows))
+        return 0
+
+    if as_json:
+        by_image = {
+            i.name: [s.published() for s in services.image_services(catalog, i)]
+            for i in catalog.built()
+        }
+        print(json.dumps(by_image, indent=2))
+        return 0
+    rows = [["IMAGE", "APP", "SERVICE", "PORT"]]
+    for node in catalog.ordered():
+        name = "  " * node.depth + node.name
+        served = [] if node.upstream is not None else services.image_services(catalog, node)
+        if not served:
+            rows.append([name, "", "", ""])
+            continue
+        for index, s in enumerate(served):
+            rows.append([name if index == 0 else "", s.app, s.name, str(s.port)])
+    print(table(rows))
+    return 0
+
+
 def validate_source(catalog: Catalog, image: Image) -> Source:
     """What packer validate gets as the source: the parent's folder.
 
@@ -189,8 +241,8 @@ def cmd_validate(
         ),
     ] = None,
 ) -> int:
-    """Validate templates, scripts, .check_hash rules, required roles, storage, ID ranges and
-    playbooks.
+    """Validate templates, scripts, .check_hash rules, required roles, storage, services, ID
+    ranges and playbooks.
 
     Reads no latest.json, so an image validates without a published parent. An upstream node
     has nothing to validate.
@@ -216,6 +268,7 @@ def cmd_validate(
         global_ok = False
     missing_roles = required_roles.missing_roles(catalog)
     storage_problems = storage.problems(catalog)
+    service_problems = services.problems(catalog)
     userns_problems = userns.problems(catalog)
 
     git = packer.git_info(root)
@@ -231,6 +284,7 @@ def cmd_validate(
                 failures[image.name].append(f"CHECK_HASH: {hashes.errors[image.name]}")
             failures[image.name].extend(missing_roles.get(image.name, []))
             failures[image.name].extend(storage_problems.get(image.name, []))
+            failures[image.name].extend(service_problems.get(image.name, []))
             failures[image.name].extend(userns_problems.get(image.name, []))
             inputs = packer.BuildInputs(
                 image=image,

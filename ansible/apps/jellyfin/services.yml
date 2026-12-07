@@ -1,0 +1,3 @@
+services:
+  jellyfin:
+    port: 8096

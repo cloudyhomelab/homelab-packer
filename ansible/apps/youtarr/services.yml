@@ -1,0 +1,3 @@
+services:
+  youtarr:
+    port: 3087

@@ -86,6 +86,7 @@ def test_metadata_contents(catalog, build):
         "IMAGE_URL": f"{BASE_URL}/{BUILD_PREFIX}/{IMAGE_FILE}",
         "IMAGE_CHECKSUM": "sha512:" + "d" * 128,
         "STORAGE": [],
+        "SERVICES": [],
     }
 
 
@@ -94,6 +95,13 @@ def test_metadata_lists_the_storage(catalog, build):
     with_storage = dataclasses.replace(build, storage=(dataset,))
     meta = publish.metadata(catalog, with_storage, "sha512:" + "d" * 128)
     assert meta["STORAGE"] == [dataset]
+
+
+def test_metadata_lists_the_services(catalog, build):
+    service = {"app": "immich", "service": "immich"}
+    with_services = dataclasses.replace(build, services=(service,))
+    meta = publish.metadata(catalog, with_services, "sha512:" + "d" * 128)
+    assert meta["SERVICES"] == [service]
 
 
 def test_upload_order_puts_latest_json_last(catalog, client, build, image_path, sbom_path):

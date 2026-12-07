@@ -19,7 +19,7 @@ from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import cache, check_hash, packer, storage, userns
+from . import cache, check_hash, packer, services, storage, userns
 from .catalog import Catalog, Image, Source
 from .preflight import Latest, source_from_latest
 from .publish import Build
@@ -337,6 +337,7 @@ def run_build(
     # the roles only fail once the build VM runs, and an owner outside its range does not fail
     found = [
         *storage.problems(catalog).get(image.name, []),
+        *services.problems(catalog).get(image.name, []),
         *userns.problems(catalog).get(image.name, []),
     ]
     if found:
@@ -380,7 +381,9 @@ def run_build(
             stop.check()
             datasets = storage.image_datasets(catalog, image)
             published = tuple(d.published() for d in datasets)
-            result = Build(image, source, clock, image_hash, git, published)
+            served = services.image_services(catalog, image)
+            names = tuple(s.published() for s in served)
+            result = Build(image, source, clock, image_hash, git, published, names)
             publisher(result, image_path, inputs.sbom_file)
         if not options.keep:
             remove_build_dir(build_dir)
