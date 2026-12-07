@@ -67,12 +67,17 @@ jobs:
       - name: check haproxy configs
         run: |
           status=0
+          # haproxy -c loads the certificate, which exists only on the VMs: a throwaway stands in
+          certs=$(mktemp -d)
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 1 -subj /CN=check \
+            -keyout "$certs/_.cloudyhome.net.key" -out "$certs/_.cloudyhome.net.crt" 2>/dev/null
+          chmod -R a+rX "$certs"
           for cfg in ansible/apps/*/config/haproxy.cfg; do
             app=$(basename "$(dirname "$(dirname "$cfg")")")
             image=$(sed -n 's/^Image=//p' "ansible/apps/$app/quadlet/$app.image")
             echo "::group::$app ($image)"
-            if ! docker run --rm --network none -v "$PWD/$cfg:/check/haproxy.cfg:ro" "$image" \
-                haproxy -c -f /check/haproxy.cfg; then
+            if ! docker run --rm --network none -v "$PWD/$(dirname "$cfg"):/usr/local/etc/haproxy:ro" \
+                -v "$certs:/certs:ro" "$image" haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg; then
               echo "::error file=$cfg::haproxy -c failed"
               status=1
             fi
