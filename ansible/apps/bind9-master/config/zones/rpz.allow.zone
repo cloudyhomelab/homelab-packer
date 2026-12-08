@@ -1,6 +1,6 @@
 $TTL 300
-@ SOA ns1.cloudyhome.net. hostmaster.cloudyhome.net. 1 12h 15m 3w 300
-  NS  ns1.cloudyhome.net.
+@ SOA ns1.ip.cloudyhome.net. hostmaster.cloudyhome.net. 2 12h 15m 3w 300
+  NS  ns1.ip.cloudyhome.net.
 ;
 ; Names here are answered normally even when rpz.block lists them.
 ; A blocklist entry covers subdomains through its own wildcard, so allow both forms:
