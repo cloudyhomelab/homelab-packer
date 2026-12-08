@@ -181,7 +181,7 @@ def cmd_services(
     if image is not None:
         served = services.image_services(catalog, catalog.get(image))
         if as_json:
-            print(json.dumps([s.published() for s in served], indent=2))
+            print(json.dumps([s.name for s in served], indent=2))
             return 0
         if not served:
             print(f"{image} serves no services")
@@ -193,8 +193,7 @@ def cmd_services(
 
     if as_json:
         by_image = {
-            i.name: [s.published() for s in services.image_services(catalog, i)]
-            for i in catalog.built()
+            i.name: [s.name for s in services.image_services(catalog, i)] for i in catalog.built()
         }
         print(json.dumps(by_image, indent=2))
         return 0

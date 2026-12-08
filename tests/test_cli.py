@@ -150,7 +150,7 @@ def test_services_lists_the_services(in_root):
     ]
 
     result = imagectl("services", "--json", "debian-edge")
-    assert json.loads(result.stdout) == [{"app": "web", "service": "www"}]
+    assert json.loads(result.stdout) == ["www"]
 
     result = imagectl("services", "debian-base")
     assert result.stdout == "debian-base serves no services\n"
@@ -164,7 +164,7 @@ def test_services_lists_the_services(in_root):
 
     result = imagectl("services", "--json")
     by_image = json.loads(result.stdout)
-    assert by_image["debian-edge"] == [{"app": "web", "service": "www"}]
+    assert by_image["debian-edge"] == ["www"]
     assert by_image["debian-base"] == []
 
 

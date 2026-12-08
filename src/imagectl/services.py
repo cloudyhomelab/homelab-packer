@@ -23,9 +23,6 @@ class Service:
     name: str
     port: int
 
-    def published(self) -> dict[str, str]:
-        return {"app": self.app, "service": self.name}
-
 
 def services_file(root: Path, app: str) -> Path:
     return root / ANSIBLE_DIR / "apps" / app / SERVICES_FILE
