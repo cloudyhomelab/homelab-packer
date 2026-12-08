@@ -382,7 +382,7 @@ def run_build(
             datasets = storage.image_datasets(catalog, image)
             published = tuple(d.published() for d in datasets)
             served = services.image_services(catalog, image)
-            names = tuple(s.published() for s in served)
+            names = tuple(s.name for s in served)
             result = Build(image, source, clock, image_hash, git, published, names)
             publisher(result, image_path, inputs.sbom_file)
         if not options.keep:

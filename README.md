@@ -208,8 +208,8 @@ services:
     port: 2283
 ```
 
-`metadata.json` lists every service a VM of the image serves, its ancestors' included, under
-`SERVICES` (`app`, `service`), and `imagectl services IMAGE` prints the same from the checkout;
+`metadata.json` lists the name of every service a VM of the image serves, its ancestors'
+included, under `SERVICES`, and `imagectl services IMAGE` prints the same from the checkout;
 without `IMAGE` it prints every image's.
 Whatever deploys the image creates the service's DNS records. `validate` checks the files and that
 no service is published by more than one image.

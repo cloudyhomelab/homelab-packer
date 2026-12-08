@@ -148,7 +148,7 @@ class Build:
     # the datasets a VM of this image mounts, for whatever deploys it to create and export
     storage: tuple[dict[str, str], ...] = ()
     # the services a VM of this image serves, for whatever deploys it to create DNS records
-    services: tuple[dict[str, str], ...] = ()
+    services: tuple[str, ...] = ()
 
 
 def build_prefix(catalog: Catalog, build: Build) -> str:

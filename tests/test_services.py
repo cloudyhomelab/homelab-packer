@@ -42,13 +42,10 @@ def root(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_image_services_are_published_without_ports(root):
+def test_image_services_include_app_and_port(root):
     catalog = load(root)
     served = services.image_services(catalog, catalog.get("debian-media"))
-    assert [s.published() for s in served] == [
-        {"app": "immich", "service": "immich"},
-        {"app": "immich", "service": "immich-frame"},
-    ]
+    assert [(s.app, s.name) for s in served] == [("immich", "immich"), ("immich", "immich-frame")]
     assert [s.port for s in served] == [2283, 8080]
     assert services.image_services(catalog, catalog.get("debian-edge")) == []
 
