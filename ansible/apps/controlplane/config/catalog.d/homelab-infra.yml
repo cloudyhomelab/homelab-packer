@@ -34,6 +34,7 @@ actions:
     require_ref_match: true
     lock: homelab-infra-tofu
     timeout: 1h
+    approvers: [binarycodes]
     steps:
       - [/usr/bin/just, apply-domain, "{{ .domain }}", "{{ .input_dir }}"]
     allow:
