@@ -29,3 +29,13 @@
   vars:
     homelab_infra_runner_terramate_release: >-
       https://github.com/terramate-io/terramate/releases/download/v{{ homelab_infra_runner_terramate_version }}
+
+- name: install opentofu
+  binarycodes.homelab.external_package:
+    name: tofu
+    version: "{{ homelab_infra_runner_opentofu_package_version }}"
+    url: "{{ homelab_infra_runner_opentofu_release }}/{{ homelab_infra_runner_opentofu_package_file }}"
+    checksum: "sha256:{{ homelab_infra_runner_opentofu_package_sha256 }}"
+  vars:
+    homelab_infra_runner_opentofu_release: >-
+      https://github.com/opentofu/opentofu/releases/download/v{{ homelab_infra_runner_opentofu_version }}

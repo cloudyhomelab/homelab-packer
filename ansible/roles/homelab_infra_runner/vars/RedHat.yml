@@ -4,3 +4,8 @@ homelab_infra_runner_terramate_package_version: >-
 homelab_infra_runner_terramate_package_file: >-
   terramate_{{ homelab_infra_runner_terramate_version }}_linux_{{ normalized_arch }}.rpm
 homelab_infra_runner_terramate_package_sha256: "{{ homelab_infra_runner_terramate_sha256.rpm[normalized_arch] }}"
+homelab_infra_runner_opentofu_package_version: >-
+  {{ homelab_infra_runner_opentofu_version }}-{{ homelab_infra_runner_opentofu_rpm_release }}
+homelab_infra_runner_opentofu_package_file: >-
+  tofu_{{ homelab_infra_runner_opentofu_version }}_{{ normalized_arch }}.rpm
+homelab_infra_runner_opentofu_package_sha256: "{{ homelab_infra_runner_opentofu_sha256.rpm[normalized_arch] }}"
