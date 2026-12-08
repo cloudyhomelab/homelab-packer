@@ -12,3 +12,33 @@ actions:
       - [/usr/bin/just, update-images]
       # the checkout is deleted with the job; the caller applies this diff
       - [/usr/bin/git, diff, --no-color, --no-ext-diff]
+
+  plan-domain:
+    description: plan every stack of a domain and print only the changes
+    allowed_refs: ["refs/heads/main"]
+    require_ref_match: true
+    lock: homelab-infra-tofu
+    timeout: 30m
+    params:
+      domain: { type: enum, values: [edge, infra, network, storage] }
+    steps:
+      - [/usr/bin/just, init-domain, "{{ .domain }}"]
+      - [/usr/bin/just, plan-domain, "{{ .domain }}", summary]
+      # the checkout is deleted with the job; apply-domain restores the plans from here
+      - [/usr/bin/find, "stacks/{{ .domain }}", -name, tfplan, -type, f,
+         -exec, /usr/bin/cp, --parents, "{}", "{{ .job_dir }}", ";"]
+
+  apply-domain:
+    description: apply the plans of a plan-domain job
+    input_from: plan-domain
+    allowed_refs: ["refs/heads/main"]
+    require_ref_match: true
+    lock: homelab-infra-tofu
+    timeout: 1h
+    steps:
+      - [/usr/bin/just, init-domain, "{{ .domain }}"]
+      - [/usr/bin/cp, --recursive, "{{ .input_dir }}/stacks", .]
+      - [/usr/bin/just, apply-domain, "{{ .domain }}"]
+    allow:
+      - ref: refs/heads/main
+        environment: deploy
