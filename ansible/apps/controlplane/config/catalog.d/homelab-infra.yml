@@ -22,11 +22,8 @@ actions:
     params:
       domain: { type: enum, values: [edge, infra, network, storage] }
     steps:
-      - [/usr/bin/just, init-domain, "{{ .domain }}"]
-      - [/usr/bin/just, plan-domain, "{{ .domain }}", summary]
-      # the checkout is deleted with the job; apply-domain restores the plans from here
-      - [/usr/bin/find, "stacks/{{ .domain }}", -name, tfplan, -type, f,
-         -exec, /usr/bin/cp, --parents, "{}", "{{ .job_dir }}", ";"]
+      # the checkout is deleted with the job; the job directory outlives it for apply-domain
+      - [/usr/bin/just, plan-domain, "{{ .domain }}", summary, "{{ .job_dir }}"]
 
   apply-domain:
     description: apply the plans of a plan-domain job
@@ -36,9 +33,7 @@ actions:
     lock: homelab-infra-tofu
     timeout: 1h
     steps:
-      - [/usr/bin/just, init-domain, "{{ .domain }}"]
-      - [/usr/bin/cp, --recursive, "{{ .input_dir }}/stacks", .]
-      - [/usr/bin/just, apply-domain, "{{ .domain }}"]
+      - [/usr/bin/just, apply-domain, "{{ .domain }}", "{{ .input_dir }}"]
     allow:
       - ref: refs/heads/main
         environment: deploy
