@@ -3,8 +3,8 @@ debian-cloud:
   index: https://cdimage.debian.org/images/cloud/trixie/
   image_file: "{version}/debian-13-genericcloud-amd64-{version}.qcow2"
   checksum_file: "{version}/SHA512SUMS"
-  version: "20261130-2678"
-  checksum: "sha512:f5bb8e84eb2b99de53f38b2cfaad68364bdcebace3007235c367678f03b628d18b09fc20ee214c25c85a6f3e6eb4cdb68fce9978337e8939ca1f35d76ecf8407"
+  version: "20261208-2686"
+  checksum: "sha512:8414e44f0a07f15e304020fdeae453fd4bccd68c4956172c77692fc4fb6431245414283335fab49c2d8ab4fd1ccec62324910a0bb743496b7eb3d5277e35e8dd"
   security:
     - https://deb.debian.org/debian-security/dists/trixie-security/main/binary-amd64/Packages.xz
 fedora-cloud:
