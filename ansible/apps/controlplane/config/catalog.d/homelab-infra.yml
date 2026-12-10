@@ -4,14 +4,15 @@ repo:
 
 actions:
   update-images:
-    description: pin every workload to its newest image build, printed as a diff
+    description: pin every workload to its newest image build, as a patch result
     allowed_refs: ["refs/heads/main"]
     require_ref_match: true
     timeout: 10m
+    results: [update-images.patch]
     steps:
       - [/usr/bin/just, update-images]
-      # the checkout is deleted with the job; the caller applies this diff
-      - [/usr/bin/git, diff, --no-color, --no-ext-diff]
+      # the checkout is deleted with the job; the patch outlives it in job_dir
+      - [/usr/bin/git, diff, --no-color, --no-ext-diff, "--output={{ .job_dir }}/update-images.patch"]
 
   plan-domain:
     description: plan every stack of a domain and print only the changes
