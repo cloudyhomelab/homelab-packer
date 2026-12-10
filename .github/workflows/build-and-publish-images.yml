@@ -31,7 +31,7 @@ jobs:
     steps:
       - name: plan
         id: plan
-        uses: cloudyhomelab/control-plane/action@ad3a658f272c7904ac51750ce5d631dff12ad575 # v1.0.0
+        uses: cloudyhomelab/control-plane/action@0a36e4f690a0bc40863f1d3db48b744a52e4b688 # v1.1.0
         with:
           server: ${{ env.CP_SERVER }}
           audience: ${{ env.CP_AUDIENCE }}
@@ -77,7 +77,7 @@ jobs:
     steps:
       - name: build and publish
         id: publish
-        uses: cloudyhomelab/control-plane/action@ad3a658f272c7904ac51750ce5d631dff12ad575 # v1.0.0
+        uses: cloudyhomelab/control-plane/action@0a36e4f690a0bc40863f1d3db48b744a52e4b688 # v1.1.0
         with:
           server: ${{ env.CP_SERVER }}
           audience: ${{ env.CP_AUDIENCE }}
