@@ -2,4 +2,4 @@ s3_publish:
   secrets: [S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY]
 
 homelab_infra:
-  pass_through: [SOPS_AGE_KEY_FILE]
+  pass_through: [SOPS_AGE_KEY_FILE, TF_PLUGIN_CACHE_DIR]
