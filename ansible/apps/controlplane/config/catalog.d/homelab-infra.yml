@@ -11,7 +11,6 @@ actions:
     results: [update-images.patch]
     steps:
       - [/usr/bin/just, update-images]
-      # the checkout is deleted with the job; the patch outlives it in job_dir
       - [/usr/bin/git, diff, --no-color, --no-ext-diff, "--output={{ .job_dir }}/update-images.patch"]
 
   plan-domain:
@@ -23,8 +22,8 @@ actions:
     timeout: 30m
     params:
       domain: { type: enum, values: [edge, infra, network, storage] }
+    results: [plan-summary.txt]
     steps:
-      # the checkout is deleted with the job; the job directory outlives it for apply-domain
       - [/usr/bin/just, plan-domain, "{{ .domain }}", summary, "{{ .job_dir }}"]
 
   apply-domain:
