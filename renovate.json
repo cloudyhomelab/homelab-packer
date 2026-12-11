@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "enabledManagers": ["quadlet", "docker-compose"],
+  "enabledManagers": ["quadlet", "docker-compose", "github-actions"],
   "dependencyDashboard": {
     "enabled": true
   },
@@ -10,7 +10,14 @@
   "packageRules": [
     {
       "description": "same tag rebuilt upstream, mostly base-image CVE fixes; merge once validation passes",
+      "matchManagers": ["quadlet", "docker-compose"],
       "matchUpdateTypes": ["digest"],
+      "automerge": true
+    },
+    {
+      "description": "patch releases are bug and security fixes; merge once validation passes",
+      "matchManagers": ["quadlet", "docker-compose"],
+      "matchUpdateTypes": ["patch"],
       "automerge": true
     },
     {
