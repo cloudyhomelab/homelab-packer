@@ -14,6 +14,11 @@
       "automerge": true
     },
     {
+      "description": "patch releases are bug and security fixes; merge once validation passes",
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    },
+    {
       "description": "server and machine-learning must run the same release",
       "matchDepNames": ["ghcr.io/immich-app/immich-server", "ghcr.io/immich-app/immich-machine-learning"],
       "groupName": "immich"
