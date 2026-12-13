@@ -217,6 +217,8 @@ groups:
     folder: Homelab
     interval: 1m
     rules:
+      # every disk rule is keyed by serial_number: sdX names are reassigned at boot, and the serial is
+      # what identifies the disk to pull
       - uid: disk-smart-failed
         title: Disk SMART health failed
         condition: C
@@ -230,7 +232,9 @@ groups:
             model:
               refId: A
               instant: true
-              expr: smartctl_device_smart_status
+              expr: >-
+                max by (instance, serial_number) (smartctl_device_smart_status
+                * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device))
           - refId: C
             datasourceUid: __expr__
             model:
@@ -256,10 +260,21 @@ groups:
               refId: A
               instant: true
               expr: >-
-                delta(smartctl_device_attribute{attribute_value_type="raw",
-                attribute_name=~"Reallocated_Sector_Ct|Reallocated_Event_Count|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect|Added_Bad_Flash_Blk_Ct|Program_Fail_Cnt_Total|Erase_Fail_Count_Total|Uncorrectable_Error_Cnt|Used_Rsvd_Blk_Cnt_Tot"}[24h])
-                or delta(smartctl_device_media_errors[24h])
-                or delta(smartctl_scsi_grown_defect_list[24h])
+                (max by (instance, serial_number, attribute_name) (smartctl_device_attribute{attribute_value_type="raw",
+                attribute_name=~"Reallocated_Sector_Ct|Reallocated_Event_Count|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect|Added_Bad_Flash_Blk_Ct|Program_Fail_Cnt_Total|Erase_Fail_Count_Total|Uncorrectable_Error_Cnt|Used_Rsvd_Blk_Cnt_Tot"}
+                * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device))
+                - max by (instance, serial_number, attribute_name) (smartctl_device_attribute{attribute_value_type="raw",
+                attribute_name=~"Reallocated_Sector_Ct|Reallocated_Event_Count|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect|Added_Bad_Flash_Blk_Ct|Program_Fail_Cnt_Total|Erase_Fail_Count_Total|Uncorrectable_Error_Cnt|Used_Rsvd_Blk_Cnt_Tot"}
+                offset 24h
+                * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device offset 24h)))
+                or (max by (instance, serial_number) (smartctl_device_media_errors
+                * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device))
+                - max by (instance, serial_number) (smartctl_device_media_errors offset 24h
+                * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device offset 24h)))
+                or (max by (instance, serial_number) (smartctl_scsi_grown_defect_list
+                * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device))
+                - max by (instance, serial_number) (smartctl_scsi_grown_defect_list offset 24h
+                * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device offset 24h)))
           - refId: C
             datasourceUid: __expr__
             model:
@@ -282,7 +297,9 @@ groups:
             model:
               refId: A
               instant: true
-              expr: smartctl_device_critical_warning
+              expr: >-
+                max by (instance, serial_number) (smartctl_device_critical_warning
+                * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device))
           - refId: C
             datasourceUid: __expr__
             model:
@@ -308,9 +325,10 @@ groups:
               refId: A
               instant: true
               expr: >-
-                smartctl_device_percentage_used
+                max by (instance, serial_number) ((smartctl_device_percentage_used
                 or smartctl_scsi_percentage_used_endurance_indicator
-                or (100 - smartctl_device_attribute{attribute_name="Wear_Leveling_Count", attribute_value_type="value"})
+                or (100 - smartctl_device_attribute{attribute_name="Wear_Leveling_Count", attribute_value_type="value"}))
+                * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device))
           - refId: C
             datasourceUid: __expr__
             model:
@@ -335,9 +353,10 @@ groups:
               refId: A
               instant: true
               expr: >-
-                (smartctl_device_temperature{temperature_type="current"} > 50
+                max by (instance, serial_number) (((smartctl_device_temperature{temperature_type="current"} > 50
                 and on (instance, device) smartctl_device_rotation_rate > 0)
-                or smartctl_device_temperature{temperature_type="current"} > 70
+                or smartctl_device_temperature{temperature_type="current"} > 70)
+                * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device))
           - refId: C
             datasourceUid: __expr__
             model:
