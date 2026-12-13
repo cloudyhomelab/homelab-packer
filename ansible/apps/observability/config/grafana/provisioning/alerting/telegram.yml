@@ -12,6 +12,7 @@ templates:
       {{- with .Labels.instance }} {{ . }}{{ end }}
       {{- with .Labels.name }} {{ . }}{{ end }}
       {{- with .Labels.mountpoint }} {{ . }}{{ end }}
+      {{- with .Labels.serial_number }} {{ . }}{{ end }}
       {{- with .Labels.rulename }} {{ . }}{{ end }}
       {{ end -}}
       {{ .ExternalURL }}
