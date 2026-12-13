@@ -40,17 +40,17 @@
       },
       {
         "type": "query",
-        "name": "device",
-        "label": "Device",
+        "name": "serial",
+        "label": "Serial",
         "datasource": {
           "type": "prometheus",
           "uid": "prometheus"
         },
         "query": {
-          "query": "label_values(smartctl_device{instance=~\"$instance\"}, device)",
-          "refId": "device"
+          "query": "label_values(smartctl_device{instance=~\"$instance\"}, serial_number)",
+          "refId": "serial"
         },
-        "definition": "label_values(smartctl_device{instance=~\"$instance\"}, device)",
+        "definition": "label_values(smartctl_device{instance=~\"$instance\"}, serial_number)",
         "refresh": 2,
         "sort": 1,
         "multi": true,
@@ -127,7 +127,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(smartctl_device_smart_status{instance=~\"$instance\", device=~\"$device\"} == 0)",
+          "expr": "count(((smartctl_device_smart_status{instance=~\"$instance\"}) * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"})) == 0)",
           "instant": true,
           "range": false,
           "datasource": {
@@ -190,7 +190,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(clamp_min(delta(smartctl_device_attribute{instance=~\"$instance\", device=~\"$device\", attribute_value_type=\"raw\", attribute_name=~\"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect|Added_Bad_Flash_Blk_Ct|Program_Fail_Cnt_Total|Erase_Fail_Count_Total|Uncorrectable_Error_Cnt|Used_Rsvd_Blk_Cnt_Tot\"}[7d]), 0)) or vector(0)) + (sum(clamp_min(delta(smartctl_device_media_errors{instance=~\"$instance\", device=~\"$device\"}[7d]), 0)) or vector(0))",
+          "expr": "(sum(clamp_min(max by (instance, serial_number, attribute_name) ((smartctl_device_attribute{instance=~\"$instance\", attribute_value_type=\"raw\", attribute_name=~\"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect|Added_Bad_Flash_Blk_Ct|Program_Fail_Cnt_Total|Erase_Fail_Count_Total|Uncorrectable_Error_Cnt|Used_Rsvd_Blk_Cnt_Tot\"}) * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"})) - max by (instance, serial_number, attribute_name) ((smartctl_device_attribute{instance=~\"$instance\", attribute_value_type=\"raw\", attribute_name=~\"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect|Added_Bad_Flash_Blk_Ct|Program_Fail_Cnt_Total|Erase_Fail_Count_Total|Uncorrectable_Error_Cnt|Used_Rsvd_Blk_Cnt_Tot\"} offset 7d) * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"} offset 7d)), 0)) or vector(0)) + (sum(clamp_min(max by (instance, serial_number) ((smartctl_device_media_errors{instance=~\"$instance\"}) * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"})) - max by (instance, serial_number) ((smartctl_device_media_errors{instance=~\"$instance\"} offset 7d) * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"} offset 7d)), 0)) or vector(0))",
           "instant": true,
           "range": false,
           "datasource": {
@@ -253,7 +253,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(smartctl_device_temperature{instance=~\"$instance\", device=~\"$device\", temperature_type=\"current\"})",
+          "expr": "max((smartctl_device_temperature{instance=~\"$instance\", temperature_type=\"current\"}) * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}))",
           "instant": true,
           "range": false,
           "datasource": {
@@ -320,7 +320,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (device, model_name, serial_number, firmware_version) (smartctl_device{instance=~\"$instance\", device=~\"$device\"} and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number, device, model_name, firmware_version) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"} and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0)",
           "instant": true,
           "range": false,
           "format": "table",
@@ -331,7 +331,7 @@
         },
         {
           "refId": "B",
-          "expr": "max by (device) (smartctl_device_smart_status{instance=~\"$instance\", device=~\"$device\"} and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_smart_status{instance=~\"$instance\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -342,7 +342,7 @@
         },
         {
           "refId": "C",
-          "expr": "max by (device) (smartctl_device_error_log_count{instance=~\"$instance\", device=~\"$device\", error_log_type=\"summary\"} and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_error_log_count{instance=~\"$instance\", error_log_type=\"summary\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -353,7 +353,7 @@
         },
         {
           "refId": "D",
-          "expr": "max by (device) (smartctl_device_temperature{instance=~\"$instance\", device=~\"$device\", temperature_type=\"current\"} and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_temperature{instance=~\"$instance\", temperature_type=\"current\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -364,7 +364,7 @@
         },
         {
           "refId": "E",
-          "expr": "max by (device) (smartctl_device_power_on_seconds{instance=~\"$instance\", device=~\"$device\"} and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_power_on_seconds{instance=~\"$instance\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -375,7 +375,7 @@
         },
         {
           "refId": "F",
-          "expr": "max by (device) (smartctl_device_capacity_bytes{instance=~\"$instance\", device=~\"$device\"} and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_capacity_bytes{instance=~\"$instance\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -386,7 +386,7 @@
         },
         {
           "refId": "G",
-          "expr": "max by (device) (smartctl_device_attribute{instance=~\"$instance\", device=~\"$device\", attribute_value_type=\"raw\", attribute_name=~\"Reallocated_Sector_Ct\"} and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_attribute{instance=~\"$instance\", attribute_value_type=\"raw\", attribute_name=\"Reallocated_Sector_Ct\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -397,7 +397,7 @@
         },
         {
           "refId": "H",
-          "expr": "max by (device) (smartctl_device_attribute{instance=~\"$instance\", device=~\"$device\", attribute_value_type=\"raw\", attribute_name=~\"Current_Pending_Sector\"} and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_attribute{instance=~\"$instance\", attribute_value_type=\"raw\", attribute_name=\"Current_Pending_Sector\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -408,7 +408,7 @@
         },
         {
           "refId": "I",
-          "expr": "max by (device) (smartctl_device_attribute{instance=~\"$instance\", device=~\"$device\", attribute_value_type=\"raw\", attribute_name=~\"Offline_Uncorrectable\"} and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_attribute{instance=~\"$instance\", attribute_value_type=\"raw\", attribute_name=\"Offline_Uncorrectable\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -419,7 +419,7 @@
         },
         {
           "refId": "J",
-          "expr": "max by (device) (increase(smartctl_device_attribute{instance=~\"$instance\", device=~\"$device\", attribute_value_type=\"raw\", attribute_name=~\"Load_Cycle_Count\"}[1d]) and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_attribute{instance=~\"$instance\", attribute_value_type=\"raw\", attribute_name=\"Load_Cycle_Count\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) and on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0)) - max by (serial_number) ((smartctl_device_attribute{instance=~\"$instance\", attribute_value_type=\"raw\", attribute_name=\"Load_Cycle_Count\"} offset 1d) * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"} offset 1d))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -689,7 +689,7 @@
         {
           "id": "joinByField",
           "options": {
-            "byField": "device",
+            "byField": "serial_number",
             "mode": "outer"
           }
         },
@@ -710,9 +710,9 @@
               "Time 10": true
             },
             "indexByName": {
-              "device": 0,
-              "model_name": 1,
-              "serial_number": 2,
+              "device": 1,
+              "model_name": 2,
+              "serial_number": 0,
               "firmware_version": 3,
               "Value #B": 4,
               "Value #C": 5,
@@ -760,7 +760,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (device, model_name, serial_number, firmware_version) (smartctl_device{instance=~\"$instance\", device=~\"$device\"} unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number, model_name, firmware_version) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"} unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0)",
           "instant": true,
           "range": false,
           "format": "table",
@@ -771,7 +771,7 @@
         },
         {
           "refId": "B",
-          "expr": "max by (device) (smartctl_device_smart_status{instance=~\"$instance\", device=~\"$device\"} unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_smart_status{instance=~\"$instance\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -782,7 +782,7 @@
         },
         {
           "refId": "C",
-          "expr": "max by (device) (smartctl_device_error_log_count{instance=~\"$instance\", device=~\"$device\", error_log_type=\"summary\"} unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_error_log_count{instance=~\"$instance\", error_log_type=\"summary\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -793,7 +793,7 @@
         },
         {
           "refId": "D",
-          "expr": "max by (device) (smartctl_device_temperature{instance=~\"$instance\", device=~\"$device\", temperature_type=\"current\"} unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_temperature{instance=~\"$instance\", temperature_type=\"current\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -804,7 +804,7 @@
         },
         {
           "refId": "E",
-          "expr": "max by (device) (smartctl_device_power_on_seconds{instance=~\"$instance\", device=~\"$device\"} unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_power_on_seconds{instance=~\"$instance\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -815,7 +815,7 @@
         },
         {
           "refId": "F",
-          "expr": "max by (device) (smartctl_device_capacity_bytes{instance=~\"$instance\", device=~\"$device\"} unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_capacity_bytes{instance=~\"$instance\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -826,7 +826,7 @@
         },
         {
           "refId": "G",
-          "expr": "max by (device) ((smartctl_device_percentage_used{instance=~\"$instance\", device=~\"$device\"} or on (instance, device) (100 - smartctl_device_attribute{instance=~\"$instance\", device=~\"$device\", attribute_name=\"Wear_Leveling_Count\", attribute_value_type=\"value\"})) unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_percentage_used{instance=~\"$instance\"} or on (instance, device) (100 - smartctl_device_attribute{instance=~\"$instance\", attribute_value_type=\"value\", attribute_name=\"Wear_Leveling_Count\"})) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -837,7 +837,7 @@
         },
         {
           "refId": "H",
-          "expr": "max by (device) (smartctl_device_attribute{instance=~\"$instance\", device=~\"$device\", attribute_value_type=\"raw\", attribute_name=~\"Used_Rsvd_Blk_Cnt_Tot\"} unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_attribute{instance=~\"$instance\", attribute_value_type=\"raw\", attribute_name=\"Used_Rsvd_Blk_Cnt_Tot\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -848,7 +848,7 @@
         },
         {
           "refId": "I",
-          "expr": "max by (device) (smartctl_device_attribute{instance=~\"$instance\", device=~\"$device\", attribute_value_type=\"raw\", attribute_name=~\"Added_Bad_Flash_Blk_Ct|Runtime_Bad_Block\"} unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_attribute{instance=~\"$instance\", attribute_value_type=\"raw\", attribute_name=~\"Added_Bad_Flash_Blk_Ct|Runtime_Bad_Block\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -859,7 +859,7 @@
         },
         {
           "refId": "J",
-          "expr": "max by (device) (smartctl_device_attribute{instance=~\"$instance\", device=~\"$device\", attribute_value_type=\"raw\", attribute_name=~\"Uncorrectable_Error_Cnt|Reported_Uncorrect\"} unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_attribute{instance=~\"$instance\", attribute_value_type=\"raw\", attribute_name=~\"Uncorrectable_Error_Cnt|Reported_Uncorrect\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -870,7 +870,7 @@
         },
         {
           "refId": "K",
-          "expr": "max by (device) (smartctl_device_media_errors{instance=~\"$instance\", device=~\"$device\"} unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\", device=~\"$device\"} > 0)",
+          "expr": "max by (serial_number) ((smartctl_device_media_errors{instance=~\"$instance\"}) * on (instance, device) group_left (serial_number) (max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}) unless on (instance, device) smartctl_device_rotation_rate{instance=~\"$instance\"} > 0))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -1220,7 +1220,7 @@
         {
           "id": "joinByField",
           "options": {
-            "byField": "device",
+            "byField": "serial_number",
             "mode": "outer"
           }
         },
@@ -1242,23 +1242,21 @@
               "Time 11": true
             },
             "indexByName": {
-              "device": 0,
               "model_name": 1,
-              "serial_number": 2,
-              "firmware_version": 3,
-              "Value #B": 4,
-              "Value #C": 5,
-              "Value #D": 6,
-              "Value #E": 7,
-              "Value #F": 8,
-              "Value #G": 9,
-              "Value #H": 10,
-              "Value #I": 11,
-              "Value #J": 12,
-              "Value #K": 13
+              "serial_number": 0,
+              "firmware_version": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6,
+              "Value #F": 7,
+              "Value #G": 8,
+              "Value #H": 9,
+              "Value #I": 10,
+              "Value #J": 11,
+              "Value #K": 12
             },
             "renameByName": {
-              "device": "Device",
               "model_name": "Model",
               "serial_number": "Serial",
               "firmware_version": "Firmware",
@@ -1294,9 +1292,9 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "smartctl_device_temperature{instance=~\"$instance\", device=~\"$device\", temperature_type=\"current\"}",
+          "expr": "max by (instance, serial_number) ((smartctl_device_temperature{instance=~\"$instance\", temperature_type=\"current\"}) * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}))",
           "range": true,
-          "legendFormat": "{{device}}",
+          "legendFormat": "{{serial_number}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -1350,9 +1348,9 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "smartctl_device_attribute{instance=~\"$instance\", device=~\"$device\", attribute_value_type=\"raw\", attribute_name=~\"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect|Added_Bad_Flash_Blk_Ct|Program_Fail_Cnt_Total|Erase_Fail_Count_Total|Uncorrectable_Error_Cnt|Used_Rsvd_Blk_Cnt_Tot\"} > 0",
+          "expr": "max by (instance, serial_number, attribute_name) ((smartctl_device_attribute{instance=~\"$instance\", attribute_value_type=\"raw\", attribute_name=~\"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect|Added_Bad_Flash_Blk_Ct|Program_Fail_Cnt_Total|Erase_Fail_Count_Total|Uncorrectable_Error_Cnt|Used_Rsvd_Blk_Cnt_Tot\"}) * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"})) > 0",
           "range": true,
-          "legendFormat": "{{device}} {{attribute_name}}",
+          "legendFormat": "{{serial_number}} {{attribute_name}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -1406,9 +1404,9 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (device) (smartctl_device_percentage_used{instance=~\"$instance\", device=~\"$device\"} or on (instance, device) (100 - smartctl_device_attribute{instance=~\"$instance\", device=~\"$device\", attribute_name=\"Wear_Leveling_Count\", attribute_value_type=\"value\"}))",
+          "expr": "max by (instance, serial_number) ((smartctl_device_percentage_used{instance=~\"$instance\"} or on (instance, device) (100 - smartctl_device_attribute{instance=~\"$instance\", attribute_value_type=\"value\", attribute_name=\"Wear_Leveling_Count\"})) * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}))",
           "range": true,
-          "legendFormat": "{{device}}",
+          "legendFormat": "{{serial_number}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -1462,9 +1460,9 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "smartctl_device_media_errors{instance=~\"$instance\", device=~\"$device\"}",
+          "expr": "max by (instance, serial_number) ((smartctl_device_media_errors{instance=~\"$instance\"}) * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}))",
           "range": true,
-          "legendFormat": "{{device}}",
+          "legendFormat": "{{serial_number}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -1518,9 +1516,9 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "smartctl_device_error_log_count{instance=~\"$instance\", device=~\"$device\", error_log_type=\"summary\"}",
+          "expr": "max by (instance, serial_number) ((smartctl_device_error_log_count{instance=~\"$instance\", error_log_type=\"summary\"}) * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}))",
           "range": true,
-          "legendFormat": "{{device}}",
+          "legendFormat": "{{serial_number}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -1574,9 +1572,9 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "smartctl_device_power_cycle_count{instance=~\"$instance\", device=~\"$device\"}",
+          "expr": "max by (instance, serial_number) ((smartctl_device_power_cycle_count{instance=~\"$instance\"}) * on (instance, device) group_left (serial_number) max by (instance, device, serial_number) (smartctl_device{instance=~\"$instance\", serial_number=~\"$serial\"}))",
           "range": true,
-          "legendFormat": "{{device}}",
+          "legendFormat": "{{serial_number}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
