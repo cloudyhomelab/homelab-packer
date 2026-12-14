@@ -1378,6 +1378,16 @@
               "Value #F": "CAPE"
             }
           }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Watch point"
+              }
+            ]
+          }
         }
       ],
       "fieldConfig": {
