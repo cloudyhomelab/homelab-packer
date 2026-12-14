@@ -24,6 +24,43 @@ rest_command:
 
 recorder:
   db_url: !secret recorder_db_url
+  exclude:
+    # the departure list changes every minute and exceeds the recorder's attribute size limit
+    entity_globs:
+      - sensor.foli_*
+
+# Föli real-time departures (SIRI stop monitoring); stop codes from https://data.foli.fi/siri/sm
+rest:
+  - resource: https://data.foli.fi/siri/sm/845
+    scan_interval: 60
+    sensor: &foli_stop
+      name: Föli 845 Savitehtaankatu
+      unique_id: foli_845
+      icon: mdi:bus-clock
+      device_class: timestamp
+      value_template: >-
+        {% set r = value_json.result %}
+        {{ as_datetime(r[0].expecteddeparturetime).isoformat() if r else None }}
+      json_attributes:
+        - result
+  - resource: https://data.foli.fi/siri/sm/870
+    scan_interval: 60
+    sensor:
+      <<: *foli_stop
+      name: Föli 870 Kupittaan asema
+      unique_id: foli_870
+  - resource: https://data.foli.fi/siri/sm/64
+    scan_interval: 60
+    sensor:
+      <<: *foli_stop
+      name: Föli 64 TYKS T-sairaala
+      unique_id: foli_64
+  - resource: https://data.foli.fi/siri/sm/1812
+    scan_interval: 60
+    sensor:
+      <<: *foli_stop
+      name: Föli 1812 Keskikatu
+      unique_id: foli_1812
 
 # hass_ingress, from the Marketplace
 ingress:
