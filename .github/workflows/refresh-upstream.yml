@@ -35,6 +35,8 @@ jobs:
           {
             echo "title=chore: bump upstream ${keys}"
             echo 'body<<EOF'
+            # the backticks are Markdown for the PR body, not command substitution
+            # shellcheck disable=SC2016
             echo 'Moves the pins in `upstream.yml` to the newest upstream releases.'
             echo
             echo '| upstream | pinned | newest |'
