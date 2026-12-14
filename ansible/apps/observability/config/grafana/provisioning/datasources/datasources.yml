@@ -29,7 +29,7 @@ datasources:
   - name: Open-Meteo
     type: yesoreyeram-infinity-datasource
     uid: open-meteo
-    url: https://api.open-meteo.com
+    # no base url: Infinity rejects query URLs outside its origin, and geocoding is a second host
     jsonData:
       allowedHosts:
         - https://api.open-meteo.com
