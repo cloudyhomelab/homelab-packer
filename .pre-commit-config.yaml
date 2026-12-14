@@ -1,0 +1,105 @@
+# Revs are commit SHAs with the tag in the frozen comment, which Renovate updates.
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+default_stages: [pre-commit]
+exclude: ^tests/fixtures/
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: no-commit-to-branch
+        args: [--branch, main]
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-symlinks
+      - id: check-executables-have-shebangs
+      - id: check-json
+        # Jinja templates, valid JSON only once rendered
+        exclude: /templates/
+      - id: check-toml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        # vendored from grafana.com; kept byte-identical so a refresh diffs cleanly
+        exclude: dashboards/homelab/node-exporter-full\.json$
+      - id: trailing-whitespace
+      # report only: a fix would rewrite whole files
+      - id: mixed-line-ending
+        args: [--fix=no]
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: cba56bcde1fdd01c1deb3f945e69764c291a6530  # frozen: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [--strict]
+
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 5cd68003238a7d47422b94d96a5fa492667cc92c  # frozen: 0.40.0
+    hooks:
+      - id: check-github-workflows
+      - id: check-renovate
+      - id: check-compose-spec
+
+  - repo: https://github.com/Mateusz-Grzelinski/actionlint-py
+    rev: 805f85e558841bf4d852335e036b33d2b26be1cc  # frozen: v1.7.12.25
+    hooks:
+      - id: actionlint
+
+  # imagectl validate covers upstream/*/scripts only; this reaches every shell file
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: 745eface02aef23e168a8afb6b5737818efbea95  # frozen: v0.11.0.1
+    hooks:
+      - id: shellcheck
+
+  - repo: local
+    hooks:
+      - id: commit-msg
+        name: commit message conventions
+        language: python
+        entry: python tools/commit_msg.py
+        stages: [commit-msg]
+
+      - id: sops-encrypted
+        name: private files are sops-encrypted
+        language: pygrep
+        entry: '^\s*(sops_\w+=|"?sops"?:)'
+        args: [--negate]
+        files: /private/
+
+      - id: pytest
+        name: pytest
+        language: system
+        entry: uv run --frozen pytest -q
+        pass_filenames: false
+        files: ^(src/|tests/|tools/|pyproject\.toml$|uv\.lock$)
+
+      # ruff and ansible-lint from uv.lock, the versions imagectl validate and CI use
+      - id: ruff-check
+        name: ruff check
+        language: system
+        entry: uv run --frozen ruff check
+        types: [python]
+
+      - id: ruff-format
+        name: ruff format
+        language: system
+        entry: uv run --frozen ruff format --check
+        types: [python]
+
+      # the whole tree: ansible-lint resolves roles and playbooks across files
+      - id: ansible-lint
+        name: ansible-lint
+        language: system
+        entry: sh -c 'cd ansible && exec uv run --frozen ansible-lint -q'
+        pass_filenames: false
+        files: ^ansible/
+
+      # what CI runs: packer fmt and validate, ruff, ansible-lint and the catalog rules; too slow
+      # for every commit, and it needs the host tools in the README
+      - id: imagectl-validate
+        name: imagectl validate
+        language: system
+        entry: uv run --frozen imagectl validate
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

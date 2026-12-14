@@ -49,6 +49,15 @@ uv run pytest
 - `test` boots a throwaway overlay on the serial console; log in as `test`/`test`; logging out
   powers off.
 
+## Git hooks
+
+- [pre-commit](https://pre-commit.com/), hooks in `.pre-commit-config.yaml`
+- Install once per clone: `uv run pre-commit install`
+- `pre-commit` stage: file checks, ruff, ansible-lint and pytest, for the staged files
+- `pre-push` stage: `imagectl validate`
+- `commit-msg` stage: one-line Conventional Commits subject, at most 100 characters, no trailers
+- Whole repository: `uv run pre-commit run --all-files`
+
 ## Adding an image
 
 Add it under its parent's `children:` in `images.yml` and write `ansible/packer-<os>-<name>.yml`.

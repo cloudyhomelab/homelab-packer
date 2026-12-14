@@ -1,6 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "enabledManagers": ["quadlet", "docker-compose", "github-actions"],
+  "enabledManagers": ["quadlet", "docker-compose", "github-actions", "pre-commit"],
+  "pre-commit": {
+    "enabled": true
+  },
   "dependencyDashboard": {
     "enabled": true
   },

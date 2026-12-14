@@ -1,0 +1,27 @@
+# The rule values ansible-lint requires, so both linters agree on the files under ansible/
+extends: default
+
+ignore: |
+  # sops ciphertext
+  **/private/
+  # deliberately invalid inputs for the catalog tests
+  tests/fixtures/
+
+rules:
+  line-length:
+    max: 160
+  document-start: disable
+  truthy:
+    allowed-values: ["true", "false"]
+    check-keys: false
+  braces:
+    max-spaces-inside: 1
+  comments:
+    min-spaces-from-content: 1
+    ignore: |
+      # cloud-init only reads a file whose first line is exactly #cloud-config
+      upstream/*/cloud-init/
+  comments-indentation: false
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
