@@ -1,0 +1,20 @@
+# Prometheus file_sd: the target is the location name; prometheus.yml turns lat/lon into the
+# Open-Meteo URL. kind=ocean points also get sea surface temperature and the formation rules.
+- targets: [Delhi]
+  labels: {kind: city, lat: "28.61", lon: "77.21"}
+- targets: [Kolkata]
+  labels: {kind: city, lat: "22.57", lon: "88.36"}
+- targets: [Turku]
+  labels: {kind: city, lat: "60.45", lon: "22.27"}
+
+# open water, clear of land so the marine model has a value
+- targets: [Bay of Bengal north]
+  labels: {kind: ocean, lat: "19.0", lon: "89.0"}
+- targets: [Bay of Bengal central]
+  labels: {kind: ocean, lat: "15.0", lon: "88.0"}
+- targets: [Bay of Bengal south]
+  labels: {kind: ocean, lat: "10.0", lon: "87.0"}
+- targets: [Arabian Sea north]
+  labels: {kind: ocean, lat: "18.0", lon: "66.0"}
+- targets: [Arabian Sea south]
+  labels: {kind: ocean, lat: "12.0", lon: "66.0"}

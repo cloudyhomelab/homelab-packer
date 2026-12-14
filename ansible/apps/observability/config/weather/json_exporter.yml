@@ -1,0 +1,34 @@
+# Open-Meteo responses; the variables are requested in the target URLs built in prometheus.yml
+modules:
+  forecast:
+    metrics:
+      - name: weather
+        type: object
+        valuetype: gauge
+        help: Open-Meteo current conditions
+        path: '{.current}'
+        values:
+          temperature_celsius: '{.temperature_2m}'
+          apparent_temperature_celsius: '{.apparent_temperature}'
+          dew_point_celsius: '{.dew_point_2m}'
+          relative_humidity_percent: '{.relative_humidity_2m}'
+          pressure_msl_hpa: '{.pressure_msl}'
+          wind_speed_ms: '{.wind_speed_10m}'
+          wind_direction_degrees: '{.wind_direction_10m}'
+          wind_gusts_ms: '{.wind_gusts_10m}'
+          cape_jkg: '{.cape}'
+          wind_speed_850hpa_ms: '{.wind_speed_850hPa}'
+          wind_direction_850hpa_degrees: '{.wind_direction_850hPa}'
+          wind_speed_200hpa_ms: '{.wind_speed_200hPa}'
+          wind_direction_200hpa_degrees: '{.wind_direction_200hPa}'
+          relative_humidity_700hpa_percent: '{.relative_humidity_700hPa}'
+
+  marine:
+    metrics:
+      - name: ocean
+        type: object
+        valuetype: gauge
+        help: Open-Meteo marine current conditions
+        path: '{.current}'
+        values:
+          sea_surface_temperature_celsius: '{.sea_surface_temperature}'

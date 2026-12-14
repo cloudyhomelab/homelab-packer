@@ -1,0 +1,21 @@
+[Unit]
+Description=JSON exporter
+Wants=network-online.target
+After=network-online.target
+StartLimitBurst=5
+StartLimitIntervalSec=300
+
+[Container]
+ContainerName=json-exporter
+Image=json-exporter.image
+Network=observability.network
+Volume=/var/app/observability/config/weather/json_exporter.yml:/etc/json_exporter/config.yml:ro
+Exec=--config.file=/etc/json_exporter/config.yml --log.format=json
+LogDriver=journald
+
+[Service]
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
