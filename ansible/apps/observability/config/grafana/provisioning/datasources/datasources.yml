@@ -25,3 +25,13 @@ datasources:
         - https://www.gdacs.org
       # a degraded GDACS stalls until the timeout, and the weather map keeps loading until then
       timeoutInSeconds: 15
+
+  - name: Open-Meteo
+    type: yesoreyeram-infinity-datasource
+    uid: open-meteo
+    url: https://api.open-meteo.com
+    jsonData:
+      allowedHosts:
+        - https://api.open-meteo.com
+        - https://geocoding-api.open-meteo.com
+      timeoutInSeconds: 15
