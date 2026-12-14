@@ -436,6 +436,20 @@
             "options": "A"
           },
           "options": {
+            "indexByName": {
+              "location": 0,
+              "Value #A": 1,
+              "Value #E": 2,
+              "Value #F": 3,
+              "Value #G": 4,
+              "Value #H": 5,
+              "Value #I": 6,
+              "Value #B": 7,
+              "Value #J": 8,
+              "Value #K": 9,
+              "lat": 10,
+              "lon": 11
+            },
             "renameByName": {
               "Value #A": "Temperature",
               "Value #E": "Feels like",
@@ -478,6 +492,9 @@
         {
           "id": "organize",
           "options": {
+            "indexByName": {
+              "location": 0
+            },
             "excludeByName": {
               "Time": true,
               "__name__": true,
