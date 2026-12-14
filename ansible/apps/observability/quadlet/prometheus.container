@@ -1,7 +1,7 @@
 [Unit]
 Description=Prometheus
 Wants=network-online.target
-After=network-online.target
+After=network-online.target json-exporter.service
 StartLimitBurst=5
 StartLimitIntervalSec=300
 
@@ -10,6 +10,7 @@ ContainerName=prometheus
 Image=prometheus.image
 Network=observability.network
 Volume=/var/app/observability/config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+Volume=/var/app/observability/config/weather:/etc/prometheus/weather:ro
 Volume=/srv/prometheus:/prometheus
 # hosts push with remote-write; nothing here scrapes them
 Exec=--config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --web.enable-remote-write-receiver --log.format=json

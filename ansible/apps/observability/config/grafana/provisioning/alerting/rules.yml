@@ -391,3 +391,32 @@ groups:
               expression: A
               conditions:
                 - evaluator: {type: gt, params: [0]}
+
+  - orgId: 1
+    name: weather
+    folder: Homelab
+    interval: 5m
+    rules:
+      # all four ingredients from weather/rules.yml; 3h of persistence filters single model runs
+      - uid: cyclone-formation-favourable
+        title: Cyclone formation conditions favourable
+        condition: C
+        for: 3h
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: weather:formation_ingredients:count
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [3]}

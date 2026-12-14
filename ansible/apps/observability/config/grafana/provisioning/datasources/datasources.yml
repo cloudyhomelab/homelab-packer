@@ -14,3 +14,12 @@ datasources:
     type: loki
     uid: loki
     url: http://loki:3100
+
+  - name: GDACS
+    type: yesoreyeram-infinity-datasource
+    uid: gdacs
+    url: https://www.gdacs.org
+    jsonData:
+      # Grafana's backend makes the requests; nothing outside GDACS is reachable through it
+      allowedHosts:
+        - https://www.gdacs.org

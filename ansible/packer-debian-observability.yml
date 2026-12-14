@@ -62,6 +62,8 @@
         - prometheus
         - stackdriver
         - zipkin
+        # beyond the defaults: GDACS cyclone data on the weather dashboard
+        - yesoreyeram-infinity-datasource
 
     - role: proxy_trust_check
       proxy_trust_check_config: /var/app/caddy-observability/config/Caddyfile
@@ -78,6 +80,7 @@
     - role: cloudyhome_readiness
       cloudyhome_readiness_units:
         - prometheus.service
+        - json-exporter.service
         - loki.service
         - grafana.service
         - caddy-observability.service
