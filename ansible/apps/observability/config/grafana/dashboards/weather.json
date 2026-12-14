@@ -986,7 +986,27 @@
                   }
                 }
               ],
-              "transformations": [],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "indexByName": {
+                        "Temp": 0,
+                        "Feels like": 1,
+                        "Dew point": 2,
+                        "Humidity": 3,
+                        "Wind": 4,
+                        "Gusts": 5,
+                        "From": 6,
+                        "Pressure": 7,
+                        "CAPE": 8
+                      }
+                    }
+                  }
+                }
+              ],
               "queryOptions": {}
             }
           },
@@ -2683,7 +2703,7 @@
                 "format": "table",
                 "parser": "backend",
                 "refId": "variable",
-                "root_selector": "([results.{'__text': name & ', ' & (admin1 ? admin1 & ', ' : '') & country, '__value': 'latitude=' & $string(latitude) & '&longitude=' & $string(longitude)}])",
+                "root_selector": "(results ? [results.{'__text': name & ', ' & (admin1 ? admin1 & ', ' : '') & country, '__value': 'latitude=' & $string(latitude) & '&longitude=' & $string(longitude)}] : [{'__text': 'none', '__value': ''}])",
                 "source": "url",
                 "type": "json",
                 "url": "https://geocoding-api.open-meteo.com/v1/search",
