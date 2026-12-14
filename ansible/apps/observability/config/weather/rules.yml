@@ -6,10 +6,10 @@ groups:
       - record: weather:wind_shear_850_200hpa:ms
         expr: >-
           sqrt(
-            (weather_wind_speed_200hpa_ms * sin(rad(weather_wind_direction_200hpa_degrees))
-             - weather_wind_speed_850hpa_ms * sin(rad(weather_wind_direction_850hpa_degrees))) ^ 2
-          + (weather_wind_speed_200hpa_ms * cos(rad(weather_wind_direction_200hpa_degrees))
-             - weather_wind_speed_850hpa_ms * cos(rad(weather_wind_direction_850hpa_degrees))) ^ 2
+            (last_over_time(weather_wind_speed_200hpa_ms[10m]) * sin(rad(last_over_time(weather_wind_direction_200hpa_degrees[10m])))
+             - last_over_time(weather_wind_speed_850hpa_ms[10m]) * sin(rad(last_over_time(weather_wind_direction_850hpa_degrees[10m])))) ^ 2
+          + (last_over_time(weather_wind_speed_200hpa_ms[10m]) * cos(rad(last_over_time(weather_wind_direction_200hpa_degrees[10m])))
+             - last_over_time(weather_wind_speed_850hpa_ms[10m]) * cos(rad(last_over_time(weather_wind_direction_850hpa_degrees[10m])))) ^ 2
           )
 
       # 0-4 tropical cyclogenesis ingredients met; a heuristic for favourable conditions, not a forecast.
@@ -18,7 +18,7 @@ groups:
       # ignoring(job): the SST comes from the marine job, the rest from the forecast job
       - record: weather:formation_ingredients:count
         expr: >-
-          (ocean_sea_surface_temperature_celsius{kind="ocean"} >= bool 26.5)
+          (last_over_time(ocean_sea_surface_temperature_celsius{kind="ocean"}[10m]) >= bool 26.5)
           + ignoring (job) (weather:wind_shear_850_200hpa:ms{kind="ocean"} < bool 10)
-          + ignoring (job) (weather_relative_humidity_700hpa_percent{kind="ocean"} >= bool 60)
+          + ignoring (job) (last_over_time(weather_relative_humidity_700hpa_percent{kind="ocean"}[10m]) >= bool 60)
           + ignoring (job) (delta(weather_pressure_msl_hpa{kind="ocean"}[24h]) <= bool -2)
