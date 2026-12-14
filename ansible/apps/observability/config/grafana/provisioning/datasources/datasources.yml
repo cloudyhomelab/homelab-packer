@@ -23,3 +23,5 @@ datasources:
       # Grafana's backend makes the requests; nothing outside GDACS is reachable through it
       allowedHosts:
         - https://www.gdacs.org
+      # a degraded GDACS stalls until the timeout, and the weather map keeps loading until then
+      timeoutInSeconds: 15
