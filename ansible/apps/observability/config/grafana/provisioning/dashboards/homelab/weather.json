@@ -36,7 +36,7 @@
     {
       "type": "geomap",
       "title": "Map",
-      "description": "Cities coloured by temperature with an arrow showing where the wind blows to; watch points coloured by formation ingredients met (0-4); stars are active tropical cyclones from GDACS.",
+      "description": "Cities coloured by temperature with an arrow showing where the wind blows to (hover a city for all its readings); watch points coloured by formation ingredients met (0-4); stars are active tropical cyclones from GDACS.",
       "gridPos": {
         "x": 0,
         "y": 0,
@@ -60,12 +60,89 @@
           "format": "table"
         },
         {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_apparent_temperature_celsius{kind=\"city\"}[10m])",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_dew_point_celsius{kind=\"city\"}[10m])",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "G",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_relative_humidity_percent{kind=\"city\"}[10m])",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "H",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_wind_speed_ms{kind=\"city\"}[10m])",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "I",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_wind_gusts_ms{kind=\"city\"}[10m])",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
           "refId": "B",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "(last_over_time(weather_wind_direction_degrees{kind=\"city\"}[10m]) + 180) % 360",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "J",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_pressure_msl_hpa{kind=\"city\"}[10m])",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "K",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_cape_jkg{kind=\"city\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -156,25 +233,49 @@
       ],
       "transformations": [
         {
-          "id": "renameByRegex",
+          "id": "organize",
+          "filter": {
+            "id": "byRefId",
+            "options": "/^(?:A|B|E|F|G|H|I|J|K)$/"
+          },
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "instance": true,
+              "job": true,
+              "kind": true
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "filter": {
+            "id": "byRefId",
+            "options": "/^(?:A|B|E|F|G|H|I|J|K)$/"
+          },
+          "options": {
+            "refId": "A"
+          }
+        },
+        {
+          "id": "organize",
           "filter": {
             "id": "byRefId",
             "options": "A"
           },
           "options": {
-            "regex": "^Value.*$",
-            "renamePattern": "Temperature"
-          }
-        },
-        {
-          "id": "renameByRegex",
-          "filter": {
-            "id": "byRefId",
-            "options": "B"
-          },
-          "options": {
-            "regex": "^Value.*$",
-            "renamePattern": "Wind towards"
+            "renameByName": {
+              "Value #A": "Temperature",
+              "Value #E": "Feels like",
+              "Value #F": "Dew point",
+              "Value #G": "Humidity",
+              "Value #H": "Wind",
+              "Value #I": "Gusts",
+              "Value #B": "Wind towards",
+              "Value #J": "Pressure",
+              "Value #K": "CAPE"
+            }
           }
         },
         {
@@ -235,6 +336,10 @@
                 "value": "celsius"
               },
               {
+                "id": "decimals",
+                "value": 1
+              },
+              {
                 "id": "min",
                 "value": -25
               },
@@ -259,6 +364,122 @@
               {
                 "id": "unit",
                 "value": "degree"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Feels like"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dew point"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Humidity"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Wind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "velocityms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gusts"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "velocityms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pressure"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "pressurehpa"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CAPE"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "J/kg"
+              },
+              {
+                "id": "decimals",
+                "value": 0
               }
             ]
           },
@@ -440,10 +661,10 @@
           {
             "type": "markers",
             "name": "Wind",
-            "tooltip": true,
+            "tooltip": false,
             "filterData": {
               "id": "byRefId",
-              "options": "B"
+              "options": "A"
             },
             "location": {
               "mode": "coords",
