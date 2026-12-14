@@ -548,7 +548,7 @@
         "x": 0,
         "y": 18,
         "w": 24,
-        "h": 5
+        "h": 8
       },
       "datasource": {
         "type": "prometheus",
@@ -690,6 +690,16 @@
               "Value #I": "CAPE"
             }
           }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Location"
+              }
+            ]
+          }
         }
       ],
       "fieldConfig": {
@@ -830,7 +840,7 @@
       "title": "Temperature",
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 26,
         "w": 12,
         "h": 8
       },
@@ -879,7 +889,7 @@
       "title": "Dew point",
       "gridPos": {
         "x": 12,
-        "y": 23,
+        "y": 26,
         "w": 12,
         "h": 8
       },
@@ -929,7 +939,7 @@
       "title": "Wind and gusts",
       "gridPos": {
         "x": 0,
-        "y": 31,
+        "y": 34,
         "w": 12,
         "h": 8
       },
@@ -989,7 +999,7 @@
       "title": "Pressure (sea level)",
       "gridPos": {
         "x": 12,
-        "y": 31,
+        "y": 34,
         "w": 12,
         "h": 8
       },
@@ -1039,7 +1049,7 @@
       "description": "Ingredients met: SST >= 26.5 °C, 850-200 hPa shear < 10 m/s, 700 hPa RH >= 60 %, 24h MSLP fall >= 2 hPa. A heuristic for favourable conditions, not a forecast; official outlooks are linked at the top (IMD RSMC New Delhi).",
       "gridPos": {
         "x": 0,
-        "y": 39,
+        "y": 42,
         "w": 24,
         "h": 7
       },
@@ -1283,7 +1293,7 @@
       "title": "Formation ingredients",
       "gridPos": {
         "x": 0,
-        "y": 46,
+        "y": 49,
         "w": 12,
         "h": 8
       },
@@ -1337,7 +1347,7 @@
       "description": "All basins; empty when nothing is active",
       "gridPos": {
         "x": 12,
-        "y": 46,
+        "y": 49,
         "w": 12,
         "h": 8
       },
