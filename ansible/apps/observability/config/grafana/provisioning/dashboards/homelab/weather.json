@@ -30,13 +30,184 @@
     }
   ],
   "templating": {
-    "list": []
+    "list": [
+      {
+        "type": "textbox",
+        "name": "city",
+        "label": "Look up city",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0
+      },
+      {
+        "type": "query",
+        "name": "place",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "open-meteo"
+        },
+        "hide": 0,
+        "refresh": 1,
+        "sort": 0,
+        "query": {
+          "refId": "variable",
+          "queryType": "infinity",
+          "infinityQuery": {
+            "refId": "variable",
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "open-meteo"
+            },
+            "type": "json",
+            "source": "url",
+            "format": "table",
+            "parser": "backend",
+            "url": "https://geocoding-api.open-meteo.com/v1/search",
+            "url_options": {
+              "method": "GET",
+              "data": "",
+              "params": [
+                {
+                  "key": "name",
+                  "value": "${city}"
+                },
+                {
+                  "key": "count",
+                  "value": "10"
+                },
+                {
+                  "key": "language",
+                  "value": "en"
+                }
+              ]
+            },
+            "root_selector": "[results.{'__text': name & ', ' & (admin1 ? admin1 & ', ' : '') & country, '__value': $string(id)}]",
+            "columns": [
+              {
+                "selector": "__text",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "__value",
+                "text": "__value",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "label": "Place"
+      },
+      {
+        "type": "query",
+        "name": "lat",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "open-meteo"
+        },
+        "hide": 2,
+        "refresh": 1,
+        "sort": 0,
+        "query": {
+          "refId": "variable",
+          "queryType": "infinity",
+          "infinityQuery": {
+            "refId": "variable",
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "open-meteo"
+            },
+            "type": "json",
+            "source": "url",
+            "format": "table",
+            "parser": "backend",
+            "url": "https://geocoding-api.open-meteo.com/v1/get",
+            "url_options": {
+              "method": "GET",
+              "data": "",
+              "params": [
+                {
+                  "key": "id",
+                  "value": "${place}"
+                }
+              ]
+            },
+            "root_selector": "[{'__text': $string(latitude), '__value': $string(latitude)}]",
+            "columns": [
+              {
+                "selector": "__text",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "__value",
+                "text": "__value",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": "query",
+        "name": "lon",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "open-meteo"
+        },
+        "hide": 2,
+        "refresh": 1,
+        "sort": 0,
+        "query": {
+          "refId": "variable",
+          "queryType": "infinity",
+          "infinityQuery": {
+            "refId": "variable",
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "open-meteo"
+            },
+            "type": "json",
+            "source": "url",
+            "format": "table",
+            "parser": "backend",
+            "url": "https://geocoding-api.open-meteo.com/v1/get",
+            "url_options": {
+              "method": "GET",
+              "data": "",
+              "params": [
+                {
+                  "key": "id",
+                  "value": "${place}"
+                }
+              ]
+            },
+            "root_selector": "[{'__text': $string(longitude), '__value': $string(longitude)}]",
+            "columns": [
+              {
+                "selector": "__text",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "__value",
+                "text": "__value",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   "panels": [
     {
       "type": "geomap",
       "title": "Map",
-      "description": "Cities coloured by temperature with an arrow showing where the wind blows to; watch points coloured by formation ingredients met (0-4); stars are active tropical cyclones from GDACS.",
+      "description": "Cities coloured by temperature with an arrow showing where the wind blows to (hover a city for all its readings); watch points coloured by formation ingredients met (0-4); stars are active tropical cyclones from GDACS.",
       "gridPos": {
         "x": 0,
         "y": 0,
@@ -60,12 +231,89 @@
           "format": "table"
         },
         {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_apparent_temperature_celsius{kind=\"city\"}[10m])",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_dew_point_celsius{kind=\"city\"}[10m])",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "G",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_relative_humidity_percent{kind=\"city\"}[10m])",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "H",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_wind_speed_ms{kind=\"city\"}[10m])",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "I",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_wind_gusts_ms{kind=\"city\"}[10m])",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
           "refId": "B",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "(last_over_time(weather_wind_direction_degrees{kind=\"city\"}[10m]) + 180) % 360",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "J",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_pressure_msl_hpa{kind=\"city\"}[10m])",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "K",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "last_over_time(weather_cape_jkg{kind=\"city\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -156,25 +404,63 @@
       ],
       "transformations": [
         {
-          "id": "renameByRegex",
+          "id": "organize",
+          "filter": {
+            "id": "byRefId",
+            "options": "/^(?:A|B|E|F|G|H|I|J|K)$/"
+          },
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "instance": true,
+              "job": true,
+              "kind": true
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "filter": {
+            "id": "byRefId",
+            "options": "/^(?:A|B|E|F|G|H|I|J|K)$/"
+          },
+          "options": {
+            "refId": "A"
+          }
+        },
+        {
+          "id": "organize",
           "filter": {
             "id": "byRefId",
             "options": "A"
           },
           "options": {
-            "regex": "^Value.*$",
-            "renamePattern": "Temperature"
-          }
-        },
-        {
-          "id": "renameByRegex",
-          "filter": {
-            "id": "byRefId",
-            "options": "B"
-          },
-          "options": {
-            "regex": "^Value.*$",
-            "renamePattern": "Wind towards"
+            "indexByName": {
+              "location": 0,
+              "Value #A": 1,
+              "Value #E": 2,
+              "Value #F": 3,
+              "Value #G": 4,
+              "Value #H": 5,
+              "Value #I": 6,
+              "Value #B": 7,
+              "Value #J": 8,
+              "Value #K": 9,
+              "lat": 10,
+              "lon": 11
+            },
+            "renameByName": {
+              "Value #A": "Temperature",
+              "Value #E": "Feels like",
+              "Value #F": "Dew point",
+              "Value #G": "Humidity",
+              "Value #H": "Wind",
+              "Value #I": "Gusts",
+              "Value #B": "Wind towards",
+              "Value #J": "Pressure",
+              "Value #K": "CAPE"
+            }
           }
         },
         {
@@ -206,6 +492,9 @@
         {
           "id": "organize",
           "options": {
+            "indexByName": {
+              "location": 0
+            },
             "excludeByName": {
               "Time": true,
               "__name__": true,
@@ -235,6 +524,10 @@
                 "value": "celsius"
               },
               {
+                "id": "decimals",
+                "value": 1
+              },
+              {
                 "id": "min",
                 "value": -25
               },
@@ -259,6 +552,122 @@
               {
                 "id": "unit",
                 "value": "degree"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Feels like"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dew point"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Humidity"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Wind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "velocityms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gusts"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "velocityms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pressure"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "pressurehpa"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CAPE"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "J/kg"
+              },
+              {
+                "id": "decimals",
+                "value": 0
               }
             ]
           },
@@ -440,10 +849,10 @@
           {
             "type": "markers",
             "name": "Wind",
-            "tooltip": true,
+            "tooltip": false,
             "filterData": {
               "id": "byRefId",
-              "options": "B"
+              "options": "A"
             },
             "location": {
               "mode": "coords",
@@ -836,11 +1245,242 @@
       "id": 2
     },
     {
+      "type": "table",
+      "title": "Lookup: ${place:text}",
+      "description": "Current readings from Open-Meteo for the place picked above; nothing is stored. Add a city to weather/points.yml to keep its history.",
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 4
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "open-meteo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "open-meteo"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://api.open-meteo.com/v1/forecast",
+          "url_options": {
+            "method": "GET",
+            "data": "",
+            "params": [
+              {
+                "key": "latitude",
+                "value": "${lat}"
+              },
+              {
+                "key": "longitude",
+                "value": "${lon}"
+              },
+              {
+                "key": "wind_speed_unit",
+                "value": "ms"
+              },
+              {
+                "key": "current",
+                "value": "temperature_2m,apparent_temperature,dew_point_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,cape"
+              }
+            ]
+          },
+          "root_selector": "[current.{'Temp': temperature_2m, 'Feels like': apparent_temperature, 'Dew point': dew_point_2m, 'Humidity': relative_humidity_2m, 'Wind': wind_speed_10m, 'Gusts': wind_gusts_10m, 'From': wind_direction_10m, 'Pressure': pressure_msl, 'CAPE': cape}]",
+          "columns": [
+            {
+              "selector": "Temp",
+              "text": "Temp",
+              "type": "number"
+            },
+            {
+              "selector": "Feels like",
+              "text": "Feels like",
+              "type": "number"
+            },
+            {
+              "selector": "Dew point",
+              "text": "Dew point",
+              "type": "number"
+            },
+            {
+              "selector": "Humidity",
+              "text": "Humidity",
+              "type": "number"
+            },
+            {
+              "selector": "Wind",
+              "text": "Wind",
+              "type": "number"
+            },
+            {
+              "selector": "Gusts",
+              "text": "Gusts",
+              "type": "number"
+            },
+            {
+              "selector": "From",
+              "text": "From",
+              "type": "number"
+            },
+            {
+              "selector": "Pressure",
+              "text": "Pressure",
+              "type": "number"
+            },
+            {
+              "selector": "CAPE",
+              "text": "CAPE",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Temp"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Feels like"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dew point"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Humidity"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Wind"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "velocityms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gusts"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "velocityms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "From"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "degree"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pressure"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "pressurehpa"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CAPE"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "J/kg"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 10
+    },
+    {
       "type": "timeseries",
       "title": "Temperature",
       "gridPos": {
         "x": 0,
-        "y": 26,
+        "y": 30,
         "w": 12,
         "h": 8
       },
@@ -889,7 +1529,7 @@
       "title": "Dew point",
       "gridPos": {
         "x": 12,
-        "y": 26,
+        "y": 30,
         "w": 12,
         "h": 8
       },
@@ -939,7 +1579,7 @@
       "title": "Wind and gusts",
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 38,
         "w": 12,
         "h": 8
       },
@@ -999,7 +1639,7 @@
       "title": "Pressure (sea level)",
       "gridPos": {
         "x": 12,
-        "y": 34,
+        "y": 38,
         "w": 12,
         "h": 8
       },
@@ -1049,7 +1689,7 @@
       "description": "Ingredients met: SST >= 26.5 °C, 850-200 hPa shear < 10 m/s, 700 hPa RH >= 60 %, 24h MSLP fall >= 2 hPa. A heuristic for favourable conditions, not a forecast; official outlooks are linked at the top (IMD RSMC New Delhi).",
       "gridPos": {
         "x": 0,
-        "y": 42,
+        "y": 46,
         "w": 24,
         "h": 7
       },
@@ -1156,6 +1796,16 @@
               "Value #E": "MSLP 24h",
               "Value #F": "CAPE"
             }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Watch point"
+              }
+            ]
           }
         }
       ],
@@ -1293,7 +1943,7 @@
       "title": "Formation ingredients",
       "gridPos": {
         "x": 0,
-        "y": 49,
+        "y": 53,
         "w": 12,
         "h": 8
       },
@@ -1347,7 +1997,7 @@
       "description": "All basins; empty when nothing is active",
       "gridPos": {
         "x": 12,
-        "y": 49,
+        "y": 53,
         "w": 12,
         "h": 8
       },
