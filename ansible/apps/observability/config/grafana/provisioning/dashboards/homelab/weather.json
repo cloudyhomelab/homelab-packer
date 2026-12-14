@@ -54,7 +54,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather_temperature_celsius{kind=\"city\"}",
+          "expr": "last_over_time(weather_temperature_celsius{kind=\"city\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -65,7 +65,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(weather_wind_direction_degrees{kind=\"city\"} + 180) % 360",
+          "expr": "(last_over_time(weather_wind_direction_degrees{kind=\"city\"}[10m]) + 180) % 360",
           "instant": true,
           "range": false,
           "format": "table"
@@ -76,7 +76,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather:formation_ingredients:count",
+          "expr": "last_over_time(weather:formation_ingredients:count[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -561,7 +561,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather_temperature_celsius{kind=\"city\"}",
+          "expr": "last_over_time(weather_temperature_celsius{kind=\"city\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -572,7 +572,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather_apparent_temperature_celsius{kind=\"city\"}",
+          "expr": "last_over_time(weather_apparent_temperature_celsius{kind=\"city\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -583,7 +583,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather_dew_point_celsius{kind=\"city\"}",
+          "expr": "last_over_time(weather_dew_point_celsius{kind=\"city\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -594,7 +594,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather_relative_humidity_percent{kind=\"city\"}",
+          "expr": "last_over_time(weather_relative_humidity_percent{kind=\"city\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -605,7 +605,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather_wind_speed_ms{kind=\"city\"}",
+          "expr": "last_over_time(weather_wind_speed_ms{kind=\"city\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -616,7 +616,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather_wind_gusts_ms{kind=\"city\"}",
+          "expr": "last_over_time(weather_wind_gusts_ms{kind=\"city\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -627,7 +627,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather_wind_direction_degrees{kind=\"city\"}",
+          "expr": "last_over_time(weather_wind_direction_degrees{kind=\"city\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -638,7 +638,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather_pressure_msl_hpa{kind=\"city\"}",
+          "expr": "last_over_time(weather_pressure_msl_hpa{kind=\"city\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -649,7 +649,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather_cape_jkg{kind=\"city\"}",
+          "expr": "last_over_time(weather_cape_jkg{kind=\"city\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1064,7 +1064,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather:formation_ingredients:count",
+          "expr": "last_over_time(weather:formation_ingredients:count[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1075,7 +1075,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "ocean_sea_surface_temperature_celsius{kind=\"ocean\"}",
+          "expr": "last_over_time(ocean_sea_surface_temperature_celsius{kind=\"ocean\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1086,7 +1086,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather:wind_shear_850_200hpa:ms{kind=\"ocean\"}",
+          "expr": "last_over_time(weather:wind_shear_850_200hpa:ms{kind=\"ocean\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1097,7 +1097,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather_relative_humidity_700hpa_percent{kind=\"ocean\"}",
+          "expr": "last_over_time(weather_relative_humidity_700hpa_percent{kind=\"ocean\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1119,7 +1119,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "weather_cape_jkg{kind=\"ocean\"}",
+          "expr": "last_over_time(weather_cape_jkg{kind=\"ocean\"}[10m])",
           "instant": true,
           "range": false,
           "format": "table"
