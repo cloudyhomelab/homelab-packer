@@ -3,7 +3,7 @@ apiVersion: 1
 groups:
   - orgId: 1
     name: hosts
-    folder: Homelab
+    folder: CloudyHomeAlerts
     interval: 1m
     rules:
       # a series older than the 5m query lookback is gone, so this lists hosts silent for 5m;
@@ -106,7 +106,7 @@ groups:
 
   - orgId: 1
     name: certificates
-    folder: Homelab
+    folder: CloudyHomeAlerts
     interval: 1m
     rules:
       # renewal is due at about 30 days left and reaches the proxies within the hour, so this means
@@ -160,7 +160,7 @@ groups:
 
   - orgId: 1
     name: proxies
-    folder: Homelab
+    folder: CloudyHomeAlerts
     interval: 1m
     rules:
       # the check runs hourly and logs only on a mismatch; 90m keeps this firing between runs
@@ -214,7 +214,7 @@ groups:
 
   - orgId: 1
     name: disks
-    folder: Homelab
+    folder: CloudyHomeAlerts
     interval: 1m
     rules:
       # every disk rule is keyed by serial_number: sdX names are reassigned at boot, and the serial is
@@ -394,7 +394,7 @@ groups:
 
   - orgId: 1
     name: weather
-    folder: Homelab
+    folder: CloudyHomeAlerts
     interval: 5m
     rules:
       # all four ingredients from weather/rules.yml; 3h of persistence filters single model runs

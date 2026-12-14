@@ -21,7 +21,7 @@ repos:
       - id: detect-private-key
       - id: end-of-file-fixer
         # vendored from grafana.com; kept byte-identical so a refresh diffs cleanly
-        exclude: dashboards/homelab/node-exporter-full\.json$
+        exclude: grafana/dashboards/node-exporter-full\.json$
       - id: trailing-whitespace
       # report only: a fix would rewrite whole files
       - id: mixed-line-ending
