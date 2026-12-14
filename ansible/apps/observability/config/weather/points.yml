@@ -4,6 +4,10 @@
   labels: {kind: city, lat: "28.61", lon: "77.21"}
 - targets: [Kolkata]
   labels: {kind: city, lat: "22.57", lon: "88.36"}
+- targets: [Durgapur]
+  labels: {kind: city, lat: "23.52", lon: "87.31"}
+- targets: [Giridih]
+  labels: {kind: city, lat: "24.19", lon: "86.30"}
 - targets: [Turku]
   labels: {kind: city, lat: "60.45", lon: "22.27"}
 

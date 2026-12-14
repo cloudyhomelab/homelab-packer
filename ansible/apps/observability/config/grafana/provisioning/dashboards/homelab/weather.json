@@ -36,7 +36,7 @@
     {
       "type": "geomap",
       "title": "Map",
-      "description": "Cities coloured by temperature with a pointer showing where the wind blows to; watch points coloured by formation ingredients met (0-4); stars are active tropical cyclones from GDACS.",
+      "description": "Cities coloured by temperature with an arrow showing where the wind blows to; watch points coloured by formation ingredients met (0-4); stars are active tropical cyclones from GDACS.",
       "gridPos": {
         "x": 0,
         "y": 0,
@@ -202,6 +202,23 @@
               }
             ]
           }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "instance": true,
+              "job": true,
+              "kind": true
+            },
+            "renameByName": {
+              "lat": "Latitude",
+              "lon": "Longitude",
+              "location": "Location"
+            }
+          }
         }
       ],
       "fieldConfig": {
@@ -329,8 +346,8 @@
             },
             "location": {
               "mode": "coords",
-              "latitude": "lat",
-              "longitude": "lon"
+              "latitude": "Latitude",
+              "longitude": "Longitude"
             },
             "config": {
               "showLegend": true,
@@ -377,8 +394,8 @@
             },
             "location": {
               "mode": "coords",
-              "latitude": "lat",
-              "longitude": "lon"
+              "latitude": "Latitude",
+              "longitude": "Longitude"
             },
             "config": {
               "showLegend": true,
@@ -414,7 +431,7 @@
                 },
                 "text": {
                   "mode": "field",
-                  "field": "location",
+                  "field": "Location",
                   "fixed": ""
                 }
               }
@@ -430,14 +447,14 @@
             },
             "location": {
               "mode": "coords",
-              "latitude": "lat",
-              "longitude": "lon"
+              "latitude": "Latitude",
+              "longitude": "Longitude"
             },
             "config": {
               "showLegend": true,
               "style": {
                 "size": {
-                  "fixed": 8
+                  "fixed": 14
                 },
                 "color": {
                   "fixed": "white"
@@ -445,7 +462,7 @@
                 "opacity": 1,
                 "symbol": {
                   "mode": "fixed",
-                  "fixed": "img/icons/marker/triangle.svg"
+                  "fixed": "img/icons/unicons/arrow-up.svg"
                 },
                 "symbolAlign": {
                   "horizontal": "center",
@@ -478,8 +495,8 @@
             },
             "location": {
               "mode": "coords",
-              "latitude": "lat",
-              "longitude": "lon"
+              "latitude": "Latitude",
+              "longitude": "Longitude"
             },
             "config": {
               "showLegend": true,
