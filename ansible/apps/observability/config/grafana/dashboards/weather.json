@@ -986,7 +986,27 @@
                   }
                 }
               ],
-              "transformations": [],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "indexByName": {
+                        "Temp": 0,
+                        "Feels like": 1,
+                        "Dew point": 2,
+                        "Humidity": 3,
+                        "Wind": 4,
+                        "Gusts": 5,
+                        "From": 6,
+                        "Pressure": 7,
+                        "CAPE": 8
+                      }
+                    }
+                  }
+                }
+              ],
               "queryOptions": {}
             }
           },
