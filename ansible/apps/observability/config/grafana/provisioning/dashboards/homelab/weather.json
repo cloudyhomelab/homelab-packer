@@ -619,20 +619,26 @@
       ],
       "transformations": [
         {
-          "id": "merge",
-          "options": {}
-        },
-        {
           "id": "organize",
           "options": {
             "excludeByName": {
+              "__name__": true,
               "Time": true,
               "instance": true,
               "job": true,
               "kind": true,
               "lat": true,
               "lon": true
-            },
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
             "renameByName": {
               "location": "Location",
               "Value #A": "Temp",
@@ -1073,20 +1079,26 @@
       ],
       "transformations": [
         {
-          "id": "merge",
-          "options": {}
-        },
-        {
           "id": "organize",
           "options": {
             "excludeByName": {
+              "__name__": true,
               "Time": true,
               "instance": true,
               "job": true,
               "kind": true,
               "lat": true,
               "lon": true
-            },
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
             "renameByName": {
               "location": "Watch point",
               "Value #A": "Ingredients",
