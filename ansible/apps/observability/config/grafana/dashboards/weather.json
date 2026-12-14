@@ -2683,7 +2683,7 @@
                 "format": "table",
                 "parser": "backend",
                 "refId": "variable",
-                "root_selector": "([results.{'__text': name & ', ' & (admin1 ? admin1 & ', ' : '') & country, '__value': 'latitude=' & $string(latitude) & '&longitude=' & $string(longitude)}])",
+                "root_selector": "(results ? [results.{'__text': name & ', ' & (admin1 ? admin1 & ', ' : '') & country, '__value': 'latitude=' & $string(latitude) & '&longitude=' & $string(longitude)}] : [{'__text': 'none', '__value': ''}])",
                 "source": "url",
                 "type": "json",
                 "url": "https://geocoding-api.open-meteo.com/v1/search",
