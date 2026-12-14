@@ -10,6 +10,9 @@ ContainerName=grafana
 Image=grafana.image
 Network=observability.network
 Volume=/var/app/observability/config/grafana/provisioning:/etc/grafana/provisioning:ro
+Volume=/var/app/observability/config/grafana/dashboards:/etc/grafana/dashboards:ro
+Volume=/var/app/observability/config/grafana/repository.json:/etc/grafana/repository.json:ro
+Environment=GF_PATHS_PERMITTED_PROVISIONING_PATHS=/etc/grafana/dashboards
 Volume=/srv/grafana:/var/lib/grafana
 # installed at image build; Grafana must not replace them at start
 Volume=/usr/local/share/grafana/plugins:/var/lib/grafana/plugins:ro
@@ -39,6 +42,10 @@ EnvironmentFile=/run/app/observability/private/oauth2.env
 LogDriver=journald
 
 [Service]
+# v2 dashboards load only through a repository object, which exists only via the API; the PUT creates or updates it
+ExecStartPost=/usr/bin/podman exec grafana sh -c 'until curl -fs http://localhost:3000/api/health >/dev/null; do sleep 1; done; curl -fsS -o /dev/null -X PUT -u "admin:$$GF_SECURITY_ADMIN_PASSWORD" -H "Content-Type: application/json" --data-binary @/etc/grafana/repository.json http://localhost:3000/apis/provisioning.grafana.app/v0alpha1/namespaces/default/repositories/cloudyhome'
+# database migrations after a Grafana upgrade can outlast the health wait above
+TimeoutStartSec=300
 Restart=always
 RestartSec=5
 

@@ -1,0 +1,21 @@
+{
+  "apiVersion": "provisioning.grafana.app/v0alpha1",
+  "kind": "Repository",
+  "metadata": {
+    "name": "cloudyhome"
+  },
+  "spec": {
+    "title": "CloudyHome",
+    "description": "Dashboards baked into the image",
+    "workflows": [],
+    "sync": {
+      "enabled": true,
+      "target": "folder",
+      "intervalSeconds": 300
+    },
+    "type": "local",
+    "local": {
+      "path": "/etc/grafana/dashboards"
+    }
+  }
+}
