@@ -43,4 +43,4 @@ jobs:
           RENOVATE_ONBOARDING: "false"
           RENOVATE_REQUIRE_CONFIG: required
           LOG_LEVEL: ${{ inputs.log_level || 'info' }}
-        run: npx --yes renovate@44.242.0
+        run: npx --yes renovate@45.43.1
