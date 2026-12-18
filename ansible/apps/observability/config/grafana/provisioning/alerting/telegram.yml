@@ -14,6 +14,7 @@ templates:
       {{- with .Labels.mountpoint }} {{ . }}{{ end }}
       {{- with .Labels.serial_number }} {{ . }}{{ end }}
       {{- with .Labels.rulename }} {{ . }}{{ end }}
+      {{- with .Labels.image }} {{ . }}{{ end }}
       {{ end -}}
       {{ .ExternalURL }}
       {{- end }}

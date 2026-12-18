@@ -24,6 +24,18 @@ scrape_configs:
     static_configs:
       - targets: ["grafana:3000"]
 
+  # the image bucket's images.json through json_exporter; anonymous read, as for every consumer
+  - job_name: os_images
+    scrape_interval: 1m
+    metrics_path: /probe
+    params:
+      module: [os_images]
+      target: [https://s3-api.cloudyhome.net/os-image-staging/images.json]
+    static_configs:
+      - targets: [json-exporter:7979]
+        labels:
+          instance: os-image-staging
+
   # Open-Meteo through json_exporter, one probe per point in weather/points.yml. 4m stays under the
   # 5m lookback so instant queries never fall between scrapes; ~5k calls a day fits the free tier.
   - job_name: weather

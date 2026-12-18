@@ -35,3 +35,13 @@ datasources:
         - https://api.open-meteo.com
         - https://geocoding-api.open-meteo.com
       timeoutInSeconds: 15
+
+  # the image bucket's images.json, for what metrics cannot carry: services, storage, commits
+  - name: OS images
+    type: yesoreyeram-infinity-datasource
+    uid: os-images
+    url: https://s3-api.cloudyhome.net
+    jsonData:
+      allowedHosts:
+        - https://s3-api.cloudyhome.net
+      timeoutInSeconds: 15

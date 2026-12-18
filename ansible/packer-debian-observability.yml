@@ -62,7 +62,7 @@
         - prometheus
         - stackdriver
         - zipkin
-        # beyond the defaults: GDACS cyclone data on the weather dashboard
+        # beyond the defaults: GDACS cyclone data on the weather dashboard, images.json on the OS images one
         - yesoreyeram-infinity-datasource
 
     - role: proxy_trust_check
