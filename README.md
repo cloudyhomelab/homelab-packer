@@ -193,7 +193,16 @@ The bucket and its anonymous read policy are set up outside the driver. Under `<
 - `index.json`: `{"IMAGE": ..., "BUILDS": [<metadata.json>, ...]}`, newest first, for consumers
   that mirror builds. Rewritten after pruning, never empty.
 
-Inside the image, `/etc/os-image-metadata` holds the same facts minus `STORAGE` and `SERVICES`.
+At the bucket root, `images.json` lists every catalog image for monitoring, rewritten after every
+publish and by `imagectl index`:
+
+- per image: `IMAGE`, `OS`, `KIND` (`upstream`, `parent` or `leaf`), `PARENT`, `LATEST` (empty if
+  never published) and `BUILDS` from its `index.json`
+- per build, Unix timestamps: `BUILD_TIMESTAMP`, `PUBLISH_TIMESTAMP` and, except on the latest,
+  `SUPERSEDED_TIMESTAMP`: when the next newer build was published
+
+Inside the image, `/etc/os-image-metadata` holds the same facts minus `PUBLISH_DATE`, `STORAGE` and
+`SERVICES`.
 
 Pruning keeps the newest `retain_images` builds plus:
 

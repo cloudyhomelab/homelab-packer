@@ -7,6 +7,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import threading
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -466,6 +467,8 @@ def cmd_publish(
     due_images = [catalog.get(d.image) for d in due]
     env = packer.environment(root, build.packer_cache_dir(), build.install_collections(root))
     build.packer_init(root, due_images, env)
+    # builds publish in parallel; each rewrite must read the index the other one just wrote
+    images_lock = threading.Lock()
 
     def publisher(result: publish.Build, image_path: Path, sbom_path: Path | None) -> None:
         meta = publish.publish(catalog, store, result, image_path, sbom_path)
@@ -474,6 +477,8 @@ def cmd_publish(
             print(f"{result.image.name}: pruned {key}", flush=True)
         index = publish.write_index(catalog, store, result.image)
         print(f"{result.image.name}: indexed {len(index['BUILDS'])} builds", flush=True)
+        with images_lock:
+            publish.write_images(catalog, store)
         if sbom_path is not None:
             findings = scan.scan(sbom_path)
             print(scan.report(result.image.name, findings), flush=True)
@@ -505,7 +510,7 @@ def cmd_index(
         ),
     ] = None,
 ) -> int:
-    """Rebuild each image's index.json from its builds in S3.
+    """Rebuild each image's index.json from its builds in S3, then images.json.
 
     `publish` does this after every build; this is for images without one, and for
     repairs. Needs S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY.
@@ -521,6 +526,8 @@ def cmd_index(
             print(f"error: {e}", file=sys.stderr)
             continue
         print(f"{image.name}: indexed {len(index['BUILDS'])} builds")
+    summary = publish.write_images(catalog, store)
+    print(f"{publish.IMAGES_KEY}: {len(summary['IMAGES'])} images")
     return 1 if failed else 0
 
 
