@@ -144,7 +144,7 @@ netbox.cloudyhome.net {
 	import wildcard
 	import access_log
 
-	reverse_proxy netbox.ip.cloudyhome.net:8080 {
+	reverse_proxy netbox.vm.cloudyhome.net:8080 {
 		import upstream
 	}
 }

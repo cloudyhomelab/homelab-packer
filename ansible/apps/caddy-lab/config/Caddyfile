@@ -36,7 +36,7 @@ immich.cloudyhome.net {
 	import wildcard
 	import access_log
 
-	reverse_proxy media.ip.cloudyhome.net:2283 {
+	reverse_proxy immich.vm.cloudyhome.net:2283 {
 		import upstream
 	}
 }
@@ -45,7 +45,7 @@ immich-frame.cloudyhome.net {
 	import wildcard
 	import access_log
 
-	reverse_proxy media.ip.cloudyhome.net:8080 {
+	reverse_proxy immich-frame.vm.cloudyhome.net:8080 {
 		import upstream
 	}
 }
@@ -54,7 +54,7 @@ youtarr.cloudyhome.net {
 	import wildcard
 	import access_log
 
-	reverse_proxy arr-stack.ip.cloudyhome.net:3087 {
+	reverse_proxy youtarr.vm.cloudyhome.net:3087 {
 		import upstream
 	}
 }
@@ -63,7 +63,7 @@ jellyfin.cloudyhome.net {
 	import wildcard
 	import access_log
 
-	reverse_proxy arr-stack.ip.cloudyhome.net:8096 {
+	reverse_proxy jellyfin.vm.cloudyhome.net:8096 {
 		import upstream
 	}
 }
@@ -72,7 +72,7 @@ audiobookshelf.cloudyhome.net {
 	import wildcard
 	import access_log
 
-	reverse_proxy arr-stack.ip.cloudyhome.net:13378 {
+	reverse_proxy audiobookshelf.vm.cloudyhome.net:13378 {
 		import upstream
 	}
 }
@@ -81,7 +81,7 @@ rss.cloudyhome.net {
 	import wildcard
 	import access_log
 
-	reverse_proxy arr-stack.ip.cloudyhome.net:8080 {
+	reverse_proxy rss.vm.cloudyhome.net:8080 {
 		import upstream
 	}
 }
@@ -90,7 +90,7 @@ hermes.cloudyhome.net {
 	import wildcard
 	import access_log
 
-	reverse_proxy agent.ip.cloudyhome.net:9120 {
+	reverse_proxy hermes.vm.cloudyhome.net:9120 {
 		import upstream
 	}
 }
@@ -99,7 +99,7 @@ hermes-dashboard.cloudyhome.net {
 	import wildcard
 	import access_log
 
-	reverse_proxy agent.ip.cloudyhome.net:9119 {
+	reverse_proxy hermes-dashboard.vm.cloudyhome.net:9119 {
 		import upstream
 	}
 }
@@ -108,7 +108,7 @@ git.cloudyhome.net {
 	import wildcard
 	import access_log
 
-	reverse_proxy forge.ip.cloudyhome.net:3000 {
+	reverse_proxy git.vm.cloudyhome.net:3000 {
 		import upstream
 	}
 }
@@ -117,7 +117,7 @@ auth.cloudyhome.net {
 	import wildcard
 	import access_log
 
-	reverse_proxy identity.ip.cloudyhome.net:1411 {
+	reverse_proxy auth.vm.cloudyhome.net:1411 {
 		import upstream
 	}
 }
