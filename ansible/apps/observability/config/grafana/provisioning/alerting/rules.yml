@@ -420,3 +420,68 @@ groups:
               expression: A
               conditions:
                 - evaluator: {type: gt, params: [3]}
+  - orgId: 1
+    name: images
+    folder: CloudyHomeAlerts
+    interval: 1m
+    rules:
+      # the oldest newer build is the first the host could have moved to; the latest build has no
+      # superseded time, so a host on it never matches
+      - uid: os-image-behind
+        title: OS image behind
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          category: os-image
+        annotations:
+          summary: >-
+            {{ $labels.instance }} runs {{ $labels.image }} {{ $labels.build_version }}; a newer build has
+            been available for {{ humanize $values.A.Value }} days
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                max by (instance, image, build_version) (time() - (os_image_info
+                * on (image, build_version) group_left os_image_build_superseded_timestamp_seconds))
+                / 86400 >= 3
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+      # leaf images only: upstream and parent images are never deployed; 1h rides out a redeploy
+      - uid: os-image-not-deployed
+        title: OS image not deployed
+        condition: C
+        for: 1h
+        noDataState: OK
+        execErrState: Error
+        labels:
+          category: os-image
+        annotations:
+          summary: "{{ $labels.image }} is in the catalog but no VM runs it"
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: group by (image) (os_image_catalog_info{kind="leaf"} unless on (image) os_image_info)
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}

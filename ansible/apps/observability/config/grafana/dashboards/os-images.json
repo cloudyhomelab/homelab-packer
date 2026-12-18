@@ -1,0 +1,1522 @@
+{
+  "apiVersion": "dashboard.grafana.app/v2",
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "os-images"
+  },
+  "spec": {
+    "annotations": [],
+    "cursorSync": "Off",
+    "description": "What the image bucket holds: every catalog image, its latest build with services and storage, and every published build. Read from the bucket's images.json; host counts from os_image_info.",
+    "editable": true,
+    "elements": {
+      "panel-1": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1,
+          "title": "Images in catalog",
+          "description": "Every image in images.yml, by kind",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "yesoreyeram-infinity-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "os-images"
+                      },
+                      "spec": {
+                        "columns": [
+                          {
+                            "selector": "Leaves",
+                            "text": "Leaves",
+                            "type": "number"
+                          },
+                          {
+                            "selector": "Parents",
+                            "text": "Parents",
+                            "type": "number"
+                          },
+                          {
+                            "selector": "Upstream",
+                            "text": "Upstream",
+                            "type": "number"
+                          }
+                        ],
+                        "format": "table",
+                        "parser": "backend",
+                        "refId": "A",
+                        "root_selector": "([{'Leaves': $count(IMAGES[OS in ${os:json} and IMAGE in ${image:json}][KIND='leaf']), 'Parents': $count(IMAGES[OS in ${os:json} and IMAGE in ${image:json}][KIND='parent']), 'Upstream': $count(IMAGES[OS in ${os:json} and IMAGE in ${image:json}][KIND='upstream'])}])",
+                        "source": "url",
+                        "type": "json",
+                        "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
+                        "url_options": {
+                          "data": "",
+                          "method": "GET"
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "value_and_name"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "text"
+                  },
+                  "noValue": "0"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-2": {
+        "kind": "Panel",
+        "spec": {
+          "id": 2,
+          "title": "Published builds",
+          "description": "Builds still in the bucket: the newest retain_images of each image, plus protected ones",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "yesoreyeram-infinity-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "os-images"
+                      },
+                      "spec": {
+                        "columns": [
+                          {
+                            "selector": "Builds",
+                            "text": "Builds",
+                            "type": "number"
+                          }
+                        ],
+                        "format": "table",
+                        "parser": "backend",
+                        "refId": "A",
+                        "root_selector": "([{'Builds': $count(IMAGES[OS in ${os:json} and IMAGE in ${image:json}].BUILDS)}])",
+                        "source": "url",
+                        "type": "json",
+                        "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
+                        "url_options": {
+                          "data": "",
+                          "method": "GET"
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "value"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "text"
+                  },
+                  "noValue": "0"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-3": {
+        "kind": "Panel",
+        "spec": {
+          "id": 3,
+          "title": "Last publish",
+          "description": "Newest publish date in the bucket",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "yesoreyeram-infinity-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "os-images"
+                      },
+                      "spec": {
+                        "columns": [
+                          {
+                            "selector": "Published",
+                            "text": "Published",
+                            "type": "timestamp_epoch"
+                          }
+                        ],
+                        "format": "table",
+                        "parser": "backend",
+                        "refId": "A",
+                        "root_selector": "([{'Published': $max(IMAGES[OS in ${os:json} and IMAGE in ${image:json}].BUILDS.PUBLISH_TIMESTAMP) * 1000}])",
+                        "source": "url",
+                        "type": "json",
+                        "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
+                        "url_options": {
+                          "data": "",
+                          "method": "GET"
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "value"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "dateTimeFromNow",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "text"
+                  },
+                  "noValue": "never"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-4": {
+        "kind": "Panel",
+        "spec": {
+          "id": 4,
+          "title": "Oldest latest build",
+          "description": "Publish date of the image whose newest build is the oldest; max_age_days rebuilds it",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "yesoreyeram-infinity-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "os-images"
+                      },
+                      "spec": {
+                        "columns": [
+                          {
+                            "selector": "Published",
+                            "text": "Published",
+                            "type": "timestamp_epoch"
+                          }
+                        ],
+                        "format": "table",
+                        "parser": "backend",
+                        "refId": "A",
+                        "root_selector": "([{'Published': $min(IMAGES[OS in ${os:json} and IMAGE in ${image:json}].BUILDS[0].PUBLISH_TIMESTAMP) * 1000}])",
+                        "source": "url",
+                        "type": "json",
+                        "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
+                        "url_options": {
+                          "data": "",
+                          "method": "GET"
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "value"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "dateTimeFromNow",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "text"
+                  },
+                  "noValue": "never"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5,
+          "title": "Images",
+          "description": "One row per catalog image, in tree order. Latest build from images.json; hosts from os_image_info. A host count opens the rollout dashboard for that image.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "yesoreyeram-infinity-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "os-images"
+                      },
+                      "spec": {
+                        "columns": [
+                          {
+                            "selector": "image",
+                            "text": "image",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Image",
+                            "text": "Image",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Kind",
+                            "text": "Kind",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Latest build",
+                            "text": "Latest build",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Built",
+                            "text": "Built",
+                            "type": "timestamp_epoch"
+                          },
+                          {
+                            "selector": "Published",
+                            "text": "Published",
+                            "type": "timestamp_epoch"
+                          },
+                          {
+                            "selector": "Services",
+                            "text": "Services",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Datasets",
+                            "text": "Datasets",
+                            "type": "number"
+                          },
+                          {
+                            "selector": "Commit",
+                            "text": "Commit",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "commit",
+                            "text": "commit",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Image file",
+                            "text": "Image file",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "image_url",
+                            "text": "image_url",
+                            "type": "string"
+                          }
+                        ],
+                        "format": "table",
+                        "parser": "backend",
+                        "refId": "A",
+                        "root_selector": "($all := IMAGES; $depth := function($p) { $p = '' ? 0 : 1 + $depth($all[IMAGE = $p].PARENT) }; [IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($b := BUILDS[0]; $d := $depth(PARENT); {'image': IMAGE, 'Image': $pad('', $d * 3, ' ') & ($d > 0 ? '└ ' : '') & IMAGE, 'Kind': KIND, 'Latest build': LATEST, 'Built': $b.BUILD_TIMESTAMP * 1000, 'Published': $b.PUBLISH_TIMESTAMP * 1000, 'Services': $join($b.SERVICES, ', '), 'Datasets': $count($b.STORAGE), 'Commit': $substring($b.PACKER_GIT_COMMIT, 0, 7), 'commit': $b.PACKER_GIT_COMMIT, 'Image file': $b.IMAGE_FILE, 'image_url': $b.IMAGE_URL})])",
+                        "source": "url",
+                        "type": "json",
+                        "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
+                        "url_options": {
+                          "data": "",
+                          "method": "GET"
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "count by (image) (os_image_info{image=~\"$image\"}) or 0 * group by (image) (os_image_catalog_info{kind=\"leaf\", image=~\"$image\"})",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "count by (image) (os_image_info{image=~\"$image\"} unless on (image, build_version) label_replace(os_image_catalog_info, \"build_version\", \"$1\", \"latest\", \"(.+)\")) or 0 * count by (image) (os_image_info{image=~\"$image\"})",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "C",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "joinByField",
+                  "spec": {
+                    "options": {
+                      "byField": "image",
+                      "mode": "outer"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "image": true,
+                        "commit": true,
+                        "image_url": true,
+                        "Time": true,
+                        "Time 1": true,
+                        "Time 2": true
+                      },
+                      "renameByName": {
+                        "Value #B": "Hosts",
+                        "Value #C": "Outdated hosts"
+                      },
+                      "indexByName": {
+                        "Image": 0,
+                        "Kind": 1,
+                        "Latest build": 2,
+                        "Built": 3,
+                        "Published": 4,
+                        "Value #B": 5,
+                        "Value #C": 6,
+                        "Services": 7,
+                        "Datasets": 8,
+                        "Commit": 9,
+                        "Image file": 10
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Built"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "dateTimeFromNow"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Published"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "dateTimeFromNow"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Hosts"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "0": {
+                                "text": "not deployed",
+                                "color": "text"
+                              }
+                            }
+                          },
+                          {
+                            "type": "special",
+                            "options": {
+                              "match": "null",
+                              "result": {
+                                "text": "—"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "links",
+                        "value": [
+                          {
+                            "title": "Rollout of ${__data.fields.image}",
+                            "url": "/d/os-image-rollout?var-image=${__data.fields.image}",
+                            "targetBlank": false
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Outdated hosts"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "0": {
+                                "text": "✓ none",
+                                "color": "green"
+                              }
+                            }
+                          },
+                          {
+                            "type": "special",
+                            "options": {
+                              "match": "null",
+                              "result": {
+                                "text": "—"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "color": "green",
+                              "value": null
+                            },
+                            {
+                              "color": "yellow",
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "links",
+                        "value": [
+                          {
+                            "title": "Rollout of ${__data.fields.image}",
+                            "url": "/d/os-image-rollout?var-image=${__data.fields.image}",
+                            "targetBlank": false
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Datasets"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "0": {
+                                "text": "—"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Commit"
+                    },
+                    "properties": [
+                      {
+                        "id": "links",
+                        "value": [
+                          {
+                            "title": "Commit ${__data.fields.commit}",
+                            "url": "https://github.com/cloudyhomelab/homelab-packer/commit/${__data.fields.commit}",
+                            "targetBlank": true
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Image file"
+                    },
+                    "properties": [
+                      {
+                        "id": "links",
+                        "value": [
+                          {
+                            "title": "Download ${__value.raw}",
+                            "url": "${__data.fields.image_url}",
+                            "targetBlank": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-6": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6,
+          "title": "Services",
+          "description": "SERVICES of each image's latest build; the DNS name is <service>.cloudyhome.net. Expand an image to list them.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "yesoreyeram-infinity-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "os-images"
+                      },
+                      "spec": {
+                        "columns": [
+                          {
+                            "selector": "Image",
+                            "text": "Image",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Summary",
+                            "text": "Summary",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Service",
+                            "text": "Service",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "URL",
+                            "text": "URL",
+                            "type": "string"
+                          }
+                        ],
+                        "format": "table",
+                        "parser": "backend",
+                        "refId": "A",
+                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}][$count(BUILDS[0].SERVICES) > 0].($img := IMAGE; $s := BUILDS[0].SERVICES; $summary := $count($s) & ($count($s) = 1 ? ' service' : ' services'); $s.{'Image': $img, 'Summary': $summary, 'Service': $, 'URL': 'https://' & $ & '.cloudyhome.net'})])",
+                        "source": "url",
+                        "type": "json",
+                        "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
+                        "url_options": {
+                          "data": "",
+                          "method": "GET"
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "groupToNestedTable",
+                  "spec": {
+                    "options": {
+                      "fields": {
+                        "Image": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "Summary": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        }
+                      },
+                      "showSubframeHeaders": true
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "URL"
+                    },
+                    "properties": [
+                      {
+                        "id": "links",
+                        "value": [
+                          {
+                            "title": "${__value.raw}",
+                            "url": "${__value.raw}",
+                            "targetBlank": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-7": {
+        "kind": "Panel",
+        "spec": {
+          "id": 7,
+          "title": "Storage",
+          "description": "STORAGE of each image's latest build: datasets with their recordsize, mounted at /srv/<app>/<dataset>. Expand an image to list its apps.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "yesoreyeram-infinity-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "os-images"
+                      },
+                      "spec": {
+                        "columns": [
+                          {
+                            "selector": "Image",
+                            "text": "Image",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Summary",
+                            "text": "Summary",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "App",
+                            "text": "App",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Datasets",
+                            "text": "Datasets",
+                            "type": "string"
+                          }
+                        ],
+                        "format": "table",
+                        "parser": "backend",
+                        "refId": "A",
+                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}][$count(BUILDS[0].STORAGE) > 0].($img := IMAGE; $st := BUILDS[0].STORAGE; $apps := $distinct($st.app); $summary := $count($apps) & ($count($apps) = 1 ? ' app' : ' apps') & ' · ' & $count($st) & ($count($st) = 1 ? ' dataset' : ' datasets'); $apps.($a := $; {'Image': $img, 'Summary': $summary, 'App': $a, 'Datasets': $join($st[app = $a].(dataset & ' ' & (recordsize ? recordsize : 'default')), ' · ')}))])",
+                        "source": "url",
+                        "type": "json",
+                        "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
+                        "url_options": {
+                          "data": "",
+                          "method": "GET"
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "groupToNestedTable",
+                  "spec": {
+                    "options": {
+                      "fields": {
+                        "Image": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "Summary": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        }
+                      },
+                      "showSubframeHeaders": true
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-8": {
+        "kind": "Panel",
+        "spec": {
+          "id": 8,
+          "title": "Builds in the bucket",
+          "description": "Every build still published, newest first: the newest retain_images of each image plus protected ones. Superseded is when the next newer build was published.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "yesoreyeram-infinity-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "os-images"
+                      },
+                      "spec": {
+                        "columns": [
+                          {
+                            "selector": "key",
+                            "text": "key",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Image",
+                            "text": "Image",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Build",
+                            "text": "Build",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Built",
+                            "text": "Built",
+                            "type": "timestamp_epoch"
+                          },
+                          {
+                            "selector": "Published",
+                            "text": "Published",
+                            "type": "timestamp_epoch"
+                          },
+                          {
+                            "selector": "Superseded",
+                            "text": "Superseded",
+                            "type": "timestamp_epoch"
+                          },
+                          {
+                            "selector": "Parent build",
+                            "text": "Parent build",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Check hash",
+                            "text": "Check hash",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "Commit",
+                            "text": "Commit",
+                            "type": "string"
+                          },
+                          {
+                            "selector": "commit",
+                            "text": "commit",
+                            "type": "string"
+                          }
+                        ],
+                        "format": "table",
+                        "parser": "backend",
+                        "refId": "A",
+                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($img := IMAGE; BUILDS.{'key': $img & ':' & BUILD_VERSION, 'Image': $img, 'Build': BUILD_VERSION, 'Built': BUILD_TIMESTAMP * 1000, 'Published': PUBLISH_TIMESTAMP * 1000, 'Superseded': SUPERSEDED_TIMESTAMP * 1000, 'Parent build': PARENT = '' ? '' : PARENT & ' ' & $split(PARENT_URL, '/')[-2], 'Check hash': CHECK_HASH = '' ? '' : $substring(CHECK_HASH, 0, 19) & '…', 'Commit': $substring(PACKER_GIT_COMMIT, 0, 7), 'commit': PACKER_GIT_COMMIT})])",
+                        "source": "url",
+                        "type": "json",
+                        "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
+                        "url_options": {
+                          "data": "",
+                          "method": "GET"
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "count by (key) (label_join(os_image_info{image=~\"$image\", os=~\"$os\"}, \"key\", \":\", \"image\", \"build_version\"))",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "joinByField",
+                  "spec": {
+                    "options": {
+                      "byField": "key",
+                      "mode": "outer"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "key": true,
+                        "commit": true,
+                        "Time": true
+                      },
+                      "renameByName": {
+                        "Value": "Running on",
+                        "Value #B": "Running on"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Built"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "dateTimeFromNow"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Published"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "dateTimeFromNow"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Superseded"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "dateTimeFromNow"
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "special",
+                            "options": {
+                              "match": "null",
+                              "result": {
+                                "text": "latest",
+                                "color": "green"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "text"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Running on"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "special",
+                            "options": {
+                              "match": "null",
+                              "result": {
+                                "text": "—"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "unit",
+                        "value": "suffix: hosts"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Commit"
+                    },
+                    "properties": [
+                      {
+                        "id": "links",
+                        "value": [
+                          {
+                            "title": "Commit ${__data.fields.commit}",
+                            "url": "https://github.com/cloudyhomelab/homelab-packer/commit/${__data.fields.commit}",
+                            "targetBlank": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "kind": "GridLayout",
+      "spec": {
+        "items": [
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 4,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-1"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 4,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-2"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 12,
+              "y": 0,
+              "width": 6,
+              "height": 4,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-3"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 18,
+              "y": 0,
+              "width": 6,
+              "height": 4,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-4"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 4,
+              "width": 24,
+              "height": 16,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-5"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 20,
+              "width": 8,
+              "height": 12,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-6"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 8,
+              "y": 20,
+              "width": 16,
+              "height": 12,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-7"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 32,
+              "width": 24,
+              "height": 14,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-8"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "links": [
+      {
+        "title": "OS image rollout",
+        "type": "link",
+        "icon": "dashboard",
+        "tooltip": "Which hosts run an older build",
+        "url": "/d/os-image-rollout",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": false
+      }
+    ],
+    "liveNow": false,
+    "preload": false,
+    "tags": [
+      "os-image"
+    ],
+    "timeSettings": {
+      "timezone": "browser",
+      "from": "now-1h",
+      "to": "now",
+      "autoRefresh": "5m",
+      "autoRefreshIntervals": [
+        "1m",
+        "5m",
+        "15m",
+        "30m",
+        "1h"
+      ],
+      "hideTimepicker": true,
+      "fiscalYearStartMonth": 0
+    },
+    "title": "OS images",
+    "variables": [
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "os",
+          "current": {
+            "text": "All",
+            "value": "$__all"
+          },
+          "label": "OS",
+          "hide": "dontHide",
+          "refresh": "onDashboardLoad",
+          "skipUrlSync": false,
+          "query": {
+            "kind": "DataQuery",
+            "group": "yesoreyeram-infinity-datasource",
+            "version": "v0",
+            "datasource": {
+              "name": "os-images"
+            },
+            "spec": {
+              "infinityQuery": {
+                "columns": [
+                  {
+                    "selector": "__text",
+                    "text": "__text",
+                    "type": "string"
+                  },
+                  {
+                    "selector": "__value",
+                    "text": "__value",
+                    "type": "string"
+                  }
+                ],
+                "format": "table",
+                "parser": "backend",
+                "refId": "variable",
+                "root_selector": "([$distinct(IMAGES.OS).{'__text': $, '__value': $}])",
+                "source": "url",
+                "type": "json",
+                "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
+                "url_options": {
+                  "data": "",
+                  "method": "GET"
+                }
+              }
+            }
+          },
+          "regex": "",
+          "sort": "disabled",
+          "options": [],
+          "multi": true,
+          "includeAll": true,
+          "allowCustomValue": false
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "image",
+          "current": {
+            "text": "All",
+            "value": "$__all"
+          },
+          "label": "Image",
+          "hide": "dontHide",
+          "refresh": "onDashboardLoad",
+          "skipUrlSync": false,
+          "query": {
+            "kind": "DataQuery",
+            "group": "yesoreyeram-infinity-datasource",
+            "version": "v0",
+            "datasource": {
+              "name": "os-images"
+            },
+            "spec": {
+              "infinityQuery": {
+                "columns": [
+                  {
+                    "selector": "__text",
+                    "text": "__text",
+                    "type": "string"
+                  },
+                  {
+                    "selector": "__value",
+                    "text": "__value",
+                    "type": "string"
+                  }
+                ],
+                "format": "table",
+                "parser": "backend",
+                "refId": "variable",
+                "root_selector": "([IMAGES[OS in ${os:json}].{'__text': IMAGE, '__value': IMAGE}])",
+                "source": "url",
+                "type": "json",
+                "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
+                "url_options": {
+                  "data": "",
+                  "method": "GET"
+                }
+              }
+            }
+          },
+          "regex": "",
+          "sort": "disabled",
+          "options": [],
+          "multi": true,
+          "includeAll": true,
+          "allowCustomValue": false
+        }
+      }
+    ],
+    "preferences": {
+      "layout": {
+        "kind": "GridLayout",
+        "spec": {
+          "items": []
+        }
+      }
+    }
+  }
+}

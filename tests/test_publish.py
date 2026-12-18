@@ -1,6 +1,7 @@
 import dataclasses
 import io
 import json
+from datetime import UTC, datetime
 
 import boto3
 import pytest
@@ -19,6 +20,7 @@ PREFIX = "debian/debian-edge"
 BUILD_PREFIX = f"{PREFIX}/20260927-1200"
 IMAGE_FILE = "debian-edge-20260927-1200.qcow2"
 BASE_URL = "https://s3.example.net/os-image-staging"
+PUBLISHED = datetime(2026, 9, 27, 12, 40, tzinfo=UTC)
 
 
 @pytest.fixture
@@ -70,13 +72,14 @@ def expect_put(stub, key, content_type="application/json"):
 
 
 def test_metadata_contents(catalog, build):
-    meta = publish.metadata(catalog, build, "sha512:" + "d" * 128)
+    meta = publish.metadata(catalog, build, "sha512:" + "d" * 128, PUBLISHED)
     assert meta == {
         "IMAGE": "debian-edge",
         "IMAGE_FILE": IMAGE_FILE,
         "OS": "debian",
         "BUILD_VERSION": "20260927-1200",
         "BUILD_DATE": "2026-09-27 12:00:00 +0000",
+        "PUBLISH_DATE": "2026-09-27 12:40:00 +0000",
         "PARENT": "debian-container",
         "PARENT_URL": build.source.url,
         "PARENT_CHECKSUM": "sha512:" + "c" * 128,
@@ -93,13 +96,13 @@ def test_metadata_contents(catalog, build):
 def test_metadata_lists_the_storage(catalog, build):
     dataset = {"app": "youtarr", "dataset": "db"}
     with_storage = dataclasses.replace(build, storage=(dataset,))
-    meta = publish.metadata(catalog, with_storage, "sha512:" + "d" * 128)
+    meta = publish.metadata(catalog, with_storage, "sha512:" + "d" * 128, PUBLISHED)
     assert meta["STORAGE"] == [dataset]
 
 
 def test_metadata_lists_the_services(catalog, build):
     with_services = dataclasses.replace(build, services=("immich",))
-    meta = publish.metadata(catalog, with_services, "sha512:" + "d" * 128)
+    meta = publish.metadata(catalog, with_services, "sha512:" + "d" * 128, PUBLISHED)
     assert meta["SERVICES"] == ["immich"]
 
 
@@ -437,3 +440,86 @@ def test_anonymous_client_signs_nothing(catalog):
     client = publish.anonymous_client(catalog)
     assert client.meta.config.signature_version is UNSIGNED
     assert client.meta.config.s3 == {"addressing_style": "path"}
+
+
+def summary_build(version, built, published=None):
+    build = {"BUILD_VERSION": version, "BUILD_DATE": built}
+    if published:
+        build["PUBLISH_DATE"] = published
+    return build
+
+
+def test_summary_builds_carry_timestamps_and_when_each_was_superseded():
+    builds = publish.summary_builds(
+        [
+            summary_build(
+                "20260927-1200", "2026-09-27 12:00:00 +0000", "2026-09-27 12:40:00 +0000"
+            ),
+            summary_build(
+                "20260920-1200", "2026-09-20 12:00:00 +0000", "2026-09-20 12:30:00 +0000"
+            ),
+        ]
+    )
+
+    newest, older = builds
+    assert newest["PUBLISH_TIMESTAMP"] == int(PUBLISHED.timestamp())
+    assert newest["BUILD_TIMESTAMP"] == int(datetime(2026, 9, 27, 12, tzinfo=UTC).timestamp())
+    assert "SUPERSEDED_TIMESTAMP" not in newest
+    assert older["SUPERSEDED_TIMESTAMP"] == newest["PUBLISH_TIMESTAMP"]
+    assert older["BUILD_VERSION"] == "20260920-1200"
+
+
+def test_summary_builds_without_a_publish_date_use_the_build_date():
+    [build] = publish.summary_builds([summary_build("20260927-1200", "2026-09-27 12:00:00 +0000")])
+    assert build["PUBLISH_TIMESTAMP"] == build["BUILD_TIMESTAMP"]
+
+
+def test_images_summary_lists_every_catalog_image_with_its_kind(catalog):
+    index = {
+        "IMAGE": "debian-edge",
+        "BUILDS": [summary_build("20260927-1200", "2026-09-27 12:00:00 +0000")],
+    }
+
+    summary = publish.images_summary(catalog, {"debian-edge": index})
+
+    by_name = {i["IMAGE"]: i for i in summary["IMAGES"]}
+    assert [i["IMAGE"] for i in summary["IMAGES"]] == [i.name for i in catalog.ordered()]
+    edge = by_name["debian-edge"]
+    assert (edge["OS"], edge["KIND"], edge["PARENT"], edge["LATEST"]) == (
+        "debian",
+        "leaf",
+        "debian-container",
+        "20260927-1200",
+    )
+    assert len(edge["BUILDS"]) == 1
+    assert (by_name["debian-cloud"]["KIND"], by_name["debian-cloud"]["PARENT"]) == ("upstream", "")
+    assert by_name["debian-container"]["KIND"] == "parent"
+    assert (by_name["debian-media"]["LATEST"], by_name["debian-media"]["BUILDS"]) == ("", [])
+
+
+class SummaryStore:
+    """Store double: get_json_optional from a dict of index.json by key."""
+
+    def __init__(self, indexes):
+        self.indexes = indexes
+        self.written = {}
+
+    def get_json_optional(self, key):
+        return self.indexes.get(key)
+
+    def put_bytes(self, key, body, content_type):
+        self.written[key] = (json.loads(body), content_type)
+
+
+def test_write_images_reads_every_index_and_writes_the_bucket_root(catalog):
+    index = {
+        "IMAGE": "debian-edge",
+        "BUILDS": [summary_build("20260927-1200", "2026-09-27 12:00:00 +0000")],
+    }
+    store = SummaryStore({f"{PREFIX}/index.json": index})
+
+    summary = publish.write_images(catalog, store)
+
+    assert store.written == {"images.json": (summary, "application/json")}
+    edge = next(i for i in summary["IMAGES"] if i["IMAGE"] == "debian-edge")
+    assert edge["LATEST"] == "20260927-1200"

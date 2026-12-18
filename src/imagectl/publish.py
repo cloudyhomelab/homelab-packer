@@ -1,4 +1,5 @@
-"""Publish a finished build to S3: checksum, metadata, upload, latest.json, pruning, index."""
+"""Publish a finished build to S3: checksum, metadata, upload, latest.json, pruning, index,
+and the bucket-wide images.json."""
 
 from __future__ import annotations
 
@@ -8,6 +9,7 @@ import os
 import subprocess
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 import boto3
@@ -17,12 +19,13 @@ from botocore.config import Config
 from botocore.exceptions import ClientError
 
 from .catalog import Catalog, Image, Source
-from .packer import SBOM_FILE, Clock, GitInfo, image_file
+from .packer import BUILD_DATE_FORMAT, SBOM_FILE, Clock, GitInfo, image_file
 from .upstream import natural_key
 
 CREDENTIAL_VARS = ("S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY")
 SBOM_CONTENT_TYPE = "application/vnd.cyclonedx+json"
 PROTECTED_PREFIX = "protected/"
+IMAGES_KEY = "images.json"
 CLIENT_CONFIG = Config(
     s3={"addressing_style": "path"},
     retries={"mode": "standard"},
@@ -155,7 +158,9 @@ def build_prefix(catalog: Catalog, build: Build) -> str:
     return f"{catalog.image_prefix(build.image)}/{build.clock.build_version}"
 
 
-def metadata(catalog: Catalog, build: Build, image_checksum: str) -> dict[str, object]:
+def metadata(
+    catalog: Catalog, build: Build, image_checksum: str, published: datetime
+) -> dict[str, object]:
     name = image_file(build.image, build.clock)
     return {
         "IMAGE": build.image.name,
@@ -163,6 +168,7 @@ def metadata(catalog: Catalog, build: Build, image_checksum: str) -> dict[str, o
         "OS": build.image.os,
         "BUILD_VERSION": build.clock.build_version,
         "BUILD_DATE": build.clock.build_timestamp,
+        "PUBLISH_DATE": published.strftime(BUILD_DATE_FORMAT),
         "PARENT": build.source.name,
         "PARENT_URL": build.source.url,
         "PARENT_CHECKSUM": build.source.checksum,
@@ -183,11 +189,12 @@ def publish(
     image_path: Path,
     sbom_path: Path | None,
     check_image=qemu_img_check,
+    published: datetime | None = None,
 ) -> dict[str, object]:
     """Upload image, checksum, SBOM (if any) and metadata, then latest.json last."""
     check_image(image_path)
     digest = sha512_file(image_path)
-    meta = metadata(catalog, build, f"sha512:{digest}")
+    meta = metadata(catalog, build, f"sha512:{digest}", published or datetime.now(UTC))
     prefix = build_prefix(catalog, build)
     name = image_file(build.image, build.clock)
     meta_json = (json.dumps(meta, indent=2) + "\n").encode()
@@ -332,3 +339,64 @@ def write_index(catalog: Catalog, store: Store, image: Image) -> dict:
     index_json = (json.dumps(index, indent=2) + "\n").encode()
     store.put_bytes(f"{catalog.image_prefix(image)}/index.json", index_json, "application/json")
     return index
+
+
+def image_kind(image: Image) -> str:
+    if image.upstream is not None:
+        return "upstream"
+    return "parent" if image.children else "leaf"
+
+
+def date_timestamp(value: str) -> int:
+    return int(datetime.strptime(value, BUILD_DATE_FORMAT).timestamp())
+
+
+def summary_builds(builds: list[dict]) -> list[dict]:
+    """Index builds, newest first, with their dates as Unix timestamps for metrics.
+
+    SUPERSEDED_TIMESTAMP is when the next newer build was published; the latest has none.
+    """
+    out: list[dict] = []
+    for build in builds:
+        # builds published before PUBLISH_DATE existed only have the build date, minutes earlier
+        published = date_timestamp(build.get("PUBLISH_DATE") or build["BUILD_DATE"])
+        entry = {
+            **build,
+            "BUILD_TIMESTAMP": date_timestamp(build["BUILD_DATE"]),
+            "PUBLISH_TIMESTAMP": published,
+        }
+        if out:
+            entry["SUPERSEDED_TIMESTAMP"] = out[-1]["PUBLISH_TIMESTAMP"]
+        out.append(entry)
+    return out
+
+
+def images_summary(catalog: Catalog, indexes: dict[str, dict | None]) -> dict:
+    """Every catalog image with its published builds; an image never published has none."""
+    images = []
+    for image in catalog.ordered():
+        index = indexes.get(image.name)
+        builds = summary_builds(index["BUILDS"] if index else [])
+        images.append(
+            {
+                "IMAGE": image.name,
+                "OS": image.os,
+                "KIND": image_kind(image),
+                "PARENT": image.parent or "",
+                "LATEST": builds[0]["BUILD_VERSION"] if builds else "",
+                "BUILDS": builds,
+            }
+        )
+    return {"IMAGES": images}
+
+
+def write_images(catalog: Catalog, store: Store) -> dict:
+    """Rebuild <bucket>/images.json from every image's index.json."""
+    indexes = {
+        image.name: store.get_json_optional(f"{catalog.image_prefix(image)}/index.json")
+        for image in catalog.ordered()
+    }
+    summary = images_summary(catalog, indexes)
+    summary_json = (json.dumps(summary, indent=2) + "\n").encode()
+    store.put_bytes(IMAGES_KEY, summary_json, "application/json")
+    return summary

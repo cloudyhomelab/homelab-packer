@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Usage: os-image-metrics METADATA OUTPUT
+# Writes the image metadata as os_image_info for node_exporter's textfile collector.
+
+set -euo pipefail
+
+metadata=$1
+out=$2
+
+declare -A meta
+while IFS='=' read -r key value; do
+  value=${value#\"}
+  meta[${key}]=${value%\"}
+done < "${metadata}"
+
+label() {
+  local value=${meta[$1]:-}
+  value=${value//\\/\\\\}
+  value=${value//\"/\\\"}
+  printf '%s="%s"' "$2" "${value}"
+}
+
+labels=(
+  "$(label IMAGE image)"
+  "$(label OS os)"
+  "$(label BUILD_VERSION build_version)"
+  "$(label BUILD_DATE build_date)"
+  "$(label PARENT parent)"
+  "$(label PACKER_GIT_COMMIT packer_git_commit)"
+)
+
+# the collector may read at any moment, so it must never see a partial file
+{
+  echo '# HELP os_image_info The OS image this host was built from.'
+  echo '# TYPE os_image_info gauge'
+  printf 'os_image_info{%s} 1\n' "$(IFS=,; echo "${labels[*]}")"
+} > "${out}.tmp"
+mv "${out}.tmp" "${out}"

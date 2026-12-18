@@ -1,0 +1,74 @@
+modules:
+  # Open-Meteo responses; the variables are requested in the target URLs built in prometheus.yml
+  forecast:
+    metrics:
+      - name: weather
+        type: object
+        valuetype: gauge
+        help: Open-Meteo current conditions
+        path: '{.current}'
+        values:
+          temperature_celsius: '{.temperature_2m}'
+          apparent_temperature_celsius: '{.apparent_temperature}'
+          dew_point_celsius: '{.dew_point_2m}'
+          relative_humidity_percent: '{.relative_humidity_2m}'
+          pressure_msl_hpa: '{.pressure_msl}'
+          wind_speed_ms: '{.wind_speed_10m}'
+          wind_direction_degrees: '{.wind_direction_10m}'
+          wind_gusts_ms: '{.wind_gusts_10m}'
+          cape_jkg: '{.cape}'
+          wind_speed_850hpa_ms: '{.wind_speed_850hPa}'
+          wind_direction_850hpa_degrees: '{.wind_direction_850hPa}'
+          wind_speed_200hpa_ms: '{.wind_speed_200hPa}'
+          wind_direction_200hpa_degrees: '{.wind_direction_200hPa}'
+          relative_humidity_700hpa_percent: '{.relative_humidity_700hPa}'
+
+  marine:
+    metrics:
+      - name: ocean
+        type: object
+        valuetype: gauge
+        help: Open-Meteo marine current conditions
+        path: '{.current}'
+        values:
+          sea_surface_temperature_celsius: '{.sea_surface_temperature}'
+
+  # the image bucket's images.json, which imagectl rewrites after every publish
+  os_images:
+    metrics:
+      - name: os_image_catalog
+        type: object
+        help: Image in the catalog; latest is its newest published build, empty if none
+        path: '{.IMAGES[*]}'
+        labels:
+          image: '{.IMAGE}'
+          os: '{.OS}'
+          kind: '{.KIND}'
+          parent: '{.PARENT}'
+          latest: '{.LATEST}'
+        values:
+          info: 1
+
+      # a filter, not BUILDS[*]: that yields nothing at all once one image has no builds
+      - name: os_image_build
+        type: object
+        help: Published build of an image
+        path: '{.IMAGES[*].BUILDS[?(@.BUILD_VERSION)]}'
+        labels:
+          image: '{.IMAGE}'
+          build_version: '{.BUILD_VERSION}'
+        values:
+          info: 1
+          built_timestamp_seconds: '{.BUILD_TIMESTAMP}'
+          published_timestamp_seconds: '{.PUBLISH_TIMESTAMP}'
+
+      # the latest build has no SUPERSEDED_TIMESTAMP, so it is filtered out rather than failing
+      - name: os_image_build
+        type: object
+        help: When the next newer build of an image was published
+        path: '{.IMAGES[*].BUILDS[?(@.SUPERSEDED_TIMESTAMP)]}'
+        labels:
+          image: '{.IMAGE}'
+          build_version: '{.BUILD_VERSION}'
+        values:
+          superseded_timestamp_seconds: '{.SUPERSEDED_TIMESTAMP}'

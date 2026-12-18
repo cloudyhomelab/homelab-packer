@@ -9,7 +9,7 @@ StartLimitIntervalSec=300
 ContainerName=json-exporter
 Image=json-exporter.image
 Network=observability.network
-Volume=/var/app/observability/config/weather/json_exporter.yml:/etc/json_exporter/config.yml:ro
+Volume=/var/app/observability/config/json_exporter.yml:/etc/json_exporter/config.yml:ro
 Exec=--config.file=/etc/json_exporter/config.yml --log.format=json
 LogDriver=journald
 

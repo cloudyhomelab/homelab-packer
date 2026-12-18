@@ -93,6 +93,29 @@
     group: root
     mode: '0644'
 
+# at boot, not here: packer writes /etc/os-image-metadata after the playbook
+- name: install the os image metrics script
+  ansible.builtin.copy:
+    src: os-image-metrics
+    dest: /usr/local/libexec/os-image-metrics
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: install the os image metrics service
+  ansible.builtin.copy:
+    src: os-image-metrics.service
+    dest: /etc/systemd/system/os-image-metrics.service
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: enable the os image metrics service
+  ansible.builtin.systemd_service:
+    name: os-image-metrics.service
+    enabled: true
+    daemon_reload: true
+
 - name: enable alloy service
   ansible.builtin.systemd_service:
     name: alloy.service
