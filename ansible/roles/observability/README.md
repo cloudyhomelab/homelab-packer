@@ -3,6 +3,9 @@
 Grafana Alloy pushes host metrics and systemd unit states to Prometheus remote-write, and the
 journal to Loki. The journal is kept on disk, capped by `observability_journal_max_use`.
 
+At boot, `os-image-metrics.service` turns `/etc/os-image-metadata` into `os_image_info` for the
+textfile collector; the file is written after the playbook, so it cannot be read at build time.
+
 Alloy loads every `*.alloy` file in `/etc/alloy` as one configuration. Another role adds components
 by dropping its own file there (mode `0640`, group `alloy`); component names must be unique across
 files, and `prometheus.remote_write.central` is available to forward metrics to.

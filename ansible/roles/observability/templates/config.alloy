@@ -4,7 +4,12 @@ logging {
 }
 
 prometheus.exporter.unix "host" {
-	enable_collectors = ["systemd"]
+	enable_collectors = ["systemd", "textfile"]
+
+	// os_image_info, written at boot by os-image-metrics.service
+	textfile {
+		directory = "/run/os-image-metrics"
+	}
 }
 
 prometheus.scrape "host" {

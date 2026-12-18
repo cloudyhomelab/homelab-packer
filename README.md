@@ -202,7 +202,7 @@ publish and by `imagectl index`:
   `SUPERSEDED_TIMESTAMP`: when the next newer build was published
 
 Inside the image, `/etc/os-image-metadata` holds the same facts minus `PUBLISH_DATE`, `STORAGE` and
-`SERVICES`.
+`SERVICES`. Alloy exports it as `os_image_info`.
 
 Pruning keeps the newest `retain_images` builds plus:
 
