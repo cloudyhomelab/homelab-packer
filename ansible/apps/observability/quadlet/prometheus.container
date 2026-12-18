@@ -6,6 +6,8 @@ StartLimitBurst=5
 StartLimitIntervalSec=300
 
 [Container]
+SubUIDMap=observability
+SubGIDMap=observability
 ContainerName=prometheus
 Image=prometheus.image
 Network=observability.network

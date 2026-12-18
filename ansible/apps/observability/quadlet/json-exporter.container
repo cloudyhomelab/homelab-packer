@@ -6,6 +6,8 @@ StartLimitBurst=5
 StartLimitIntervalSec=300
 
 [Container]
+SubUIDMap=observability
+SubGIDMap=observability
 ContainerName=json-exporter
 Image=json-exporter.image
 Network=observability.network
