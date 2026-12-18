@@ -36,7 +36,7 @@ homeassistant.cloudyhome.net {
 	import wildcard
 	import access_log
 
-	reverse_proxy http://homeassistant.ip.cloudyhome.net:8123 {
+	reverse_proxy http://homeassistant.vm.cloudyhome.net:8123 {
 		import upstream
 	}
 }
