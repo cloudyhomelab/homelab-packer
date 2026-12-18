@@ -162,7 +162,7 @@ slotted apps get their range and ID lines.
 
 ## Services
 
-An app serving `<service>.cloudyhome.net` declares it in `ansible/apps/<app>/services.yml`:
+An app declares the services it serves in `ansible/apps/<app>/services.yml`:
 
 ```yaml
 services:
@@ -170,8 +170,12 @@ services:
     port: 2283
 ```
 
-- Listed in `metadata.json` `SERVICES` and by `imagectl services [IMAGE]`; the deployer creates DNS.
-- `validate` checks the files and that no service is published by more than one image.
+- Listed by `imagectl services [IMAGE]`. `metadata.json` `SERVICES` carries the names only.
+- From `SERVICES`, the deployer creates two DNS records per service:
+  - `<service>.vm.cloudyhome.net`: CNAME to the serving VM's `<vm>.ip.cloudyhome.net`.
+  - `<service>.tls.cloudyhome.net`: the VLAN ingress, the TLS name clients dial.
+- `validate` checks the files and that no service is published by more than one image, since
+  each name has one record.
 
 ## Publishing
 
