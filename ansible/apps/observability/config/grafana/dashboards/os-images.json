@@ -416,7 +416,7 @@
                           {
                             "selector": "Services",
                             "text": "Services",
-                            "type": "string"
+                            "type": "number"
                           },
                           {
                             "selector": "Datasets",
@@ -447,7 +447,7 @@
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "($all := IMAGES; $depth := function($p) { $p = '' ? 0 : 1 + $depth($all[IMAGE = $p].PARENT) }; [IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($b := BUILDS[0]; $d := $depth(PARENT); {'image': IMAGE, 'Image': $pad('', $d * 3, ' ') & ($d > 0 ? '└ ' : '') & IMAGE, 'Kind': KIND, 'Latest build': LATEST, 'Built': $b.BUILD_TIMESTAMP * 1000, 'Published': $b.PUBLISH_TIMESTAMP * 1000, 'Services': $join($b.SERVICES, ', '), 'Datasets': $count($b.STORAGE), 'Commit': $substring($b.PACKER_GIT_COMMIT, 0, 7), 'commit': $b.PACKER_GIT_COMMIT, 'Image file': $b.IMAGE_FILE, 'image_url': $b.IMAGE_URL})])",
+                        "root_selector": "($all := IMAGES; $depth := function($p) { $p = '' ? 0 : 1 + $depth($all[IMAGE = $p].PARENT) }; [IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($b := BUILDS[0]; $d := $depth(PARENT); {'image': IMAGE, 'Image': $pad('', $d * 3, ' ') & ($d > 0 ? '└ ' : '') & IMAGE, 'Kind': KIND, 'Latest build': LATEST, 'Built': $b.BUILD_TIMESTAMP * 1000, 'Published': $b.PUBLISH_TIMESTAMP * 1000, 'Services': $count($b.SERVICES), 'Datasets': $count($b.STORAGE), 'Commit': $substring($b.PACKER_GIT_COMMIT, 0, 7), 'commit': $b.PACKER_GIT_COMMIT, 'Image file': $b.IMAGE_FILE, 'image_url': $b.IMAGE_URL})])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
@@ -517,13 +517,20 @@
                 },
                 {
                   "kind": "Transformation",
+                  "group": "renameByRegex",
+                  "spec": {
+                    "options": {
+                      "regex": "^(.+) A$",
+                      "renamePattern": "$1"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
                   "group": "organize",
                   "spec": {
                     "options": {
                       "excludeByName": {
-                        "image": true,
-                        "commit": true,
-                        "image_url": true,
                         "Time": true,
                         "Time 1": true,
                         "Time 2": true
@@ -695,6 +702,27 @@
                   {
                     "matcher": {
                       "id": "byName",
+                      "options": "Services"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "0": {
+                                "text": "—"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
                       "options": "Datasets"
                     },
                     "properties": [
@@ -746,6 +774,22 @@
                             "targetBlank": true
                           }
                         ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byRegexp",
+                      "options": "^(image|commit|image_url)$"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.hideFrom",
+                        "value": {
+                          "viz": true,
+                          "legend": false,
+                          "tooltip": false
+                        }
                       }
                     ]
                   }
@@ -856,6 +900,7 @@
                   {
                     "matcher": {
                       "id": "byName",
+                      "scope": "nested",
                       "options": "URL"
                     },
                     "properties": [
@@ -882,7 +927,7 @@
         "spec": {
           "id": 7,
           "title": "Storage",
-          "description": "STORAGE of each image's latest build: datasets with their recordsize, mounted at /srv/<app>/<dataset>. Expand an image to list its apps.",
+          "description": "STORAGE of each image's latest build: one dataset per row with its recordsize, mounted at /srv/<app>/<dataset>. Expand an image to list its datasets.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -916,15 +961,15 @@
                             "type": "string"
                           },
                           {
-                            "selector": "Datasets",
-                            "text": "Datasets",
+                            "selector": "Dataset",
+                            "text": "Dataset",
                             "type": "string"
                           }
                         ],
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}][$count(BUILDS[0].STORAGE) > 0].($img := IMAGE; $st := BUILDS[0].STORAGE; $apps := $distinct($st.app); $summary := $count($apps) & ($count($apps) = 1 ? ' app' : ' apps') & ' · ' & $count($st) & ($count($st) = 1 ? ' dataset' : ' datasets'); $apps.($a := $; {'Image': $img, 'Summary': $summary, 'App': $a, 'Datasets': $join($st[app = $a].(dataset & ' ' & (recordsize ? recordsize : 'default')), ' · ')}))])",
+                        "root_selector": "($size := {'default': 'background-color:#2c3235;color:#ccccdc', '32K': 'background-color:#5794F2;color:#ffffff', '1M': 'background-color:#B877D9;color:#ffffff'}; $other := 'background-color:#FF9830;color:#111217'; [IMAGES[OS in ${os:json} and IMAGE in ${image:json}][$count(BUILDS[0].STORAGE) > 0].($img := IMAGE; $st := BUILDS[0].STORAGE; $apps := $distinct($st.app); $summary := $count($apps) & ($count($apps) = 1 ? ' app' : ' apps') & ' · ' & $count($st) & ($count($st) = 1 ? ' dataset' : ' datasets'); $map($st, function($d) { ($rs := $d.recordsize ? $d.recordsize : 'default'; $style := $lookup($size, $rs); {'Image': $img, 'Summary': $summary, 'App': $d.app, 'Dataset': '<span style=\"display:inline-block;border:1px solid #5a5f66;border-radius:2px;padding-left:6px\">' & $d.dataset & '<span style=\"display:inline-block;border-radius:2px;padding:0 6px;margin-left:6px;' & ($style ? $style : $other) & '\">' & $rs & '</span></span>'}) }))])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
@@ -974,7 +1019,23 @@
               },
               "fieldConfig": {
                 "defaults": {},
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "nested",
+                      "options": "Dataset"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "markdown"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -1057,7 +1118,7 @@
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($img := IMAGE; BUILDS.{'key': $img & ':' & BUILD_VERSION, 'Image': $img, 'Build': BUILD_VERSION, 'Built': BUILD_TIMESTAMP * 1000, 'Published': PUBLISH_TIMESTAMP * 1000, 'Superseded': SUPERSEDED_TIMESTAMP * 1000, 'Parent build': PARENT = '' ? '' : PARENT & ' ' & $split(PARENT_URL, '/')[-2], 'Check hash': CHECK_HASH = '' ? '' : $substring(CHECK_HASH, 0, 19) & '…', 'Commit': $substring(PACKER_GIT_COMMIT, 0, 7), 'commit': PACKER_GIT_COMMIT})])",
+                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($img := IMAGE; BUILDS.{'key': $img & ':' & BUILD_VERSION, 'Image': $img, 'Build': BUILD_VERSION, 'Built': BUILD_TIMESTAMP * 1000, 'Published': PUBLISH_TIMESTAMP * 1000, 'Superseded': SUPERSEDED_TIMESTAMP * 1000, 'Parent build': PARENT = '' ? '' : PARENT & ' ' & $split(PARENT_URL, '/')[-2], 'Check hash': CHECK_HASH, 'Commit': $substring(PACKER_GIT_COMMIT, 0, 7), 'commit': PACKER_GIT_COMMIT})])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
@@ -1106,17 +1167,38 @@
                 },
                 {
                   "kind": "Transformation",
+                  "group": "renameByRegex",
+                  "spec": {
+                    "options": {
+                      "regex": "^(.+) A$",
+                      "renamePattern": "$1"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
                   "group": "organize",
                   "spec": {
                     "options": {
                       "excludeByName": {
                         "key": true,
-                        "commit": true,
                         "Time": true
                       },
                       "renameByName": {
                         "Value": "Running on",
                         "Value #B": "Running on"
+                      },
+                      "indexByName": {
+                        "Image": 0,
+                        "Build": 1,
+                        "Built": 2,
+                        "Published": 3,
+                        "Superseded": 4,
+                        "Value": 5,
+                        "Value #B": 5,
+                        "Parent build": 6,
+                        "Check hash": 7,
+                        "Commit": 8
                       }
                     }
                   }
@@ -1244,6 +1326,22 @@
                         ]
                       }
                     ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "commit"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.hideFrom",
+                        "value": {
+                          "viz": true,
+                          "legend": false,
+                          "tooltip": false
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -1326,7 +1424,7 @@
             "spec": {
               "x": 0,
               "y": 20,
-              "width": 8,
+              "width": 12,
               "height": 12,
               "element": {
                 "kind": "ElementReference",
@@ -1337,9 +1435,9 @@
           {
             "kind": "GridLayoutItem",
             "spec": {
-              "x": 8,
+              "x": 12,
               "y": 20,
-              "width": 16,
+              "width": 12,
               "height": 12,
               "element": {
                 "kind": "ElementReference",
@@ -1419,6 +1517,8 @@
               "name": "os-images"
             },
             "spec": {
+              "queryType": "infinity",
+              "refId": "variable",
               "infinityQuery": {
                 "columns": [
                   {
@@ -1474,6 +1574,8 @@
               "name": "os-images"
             },
             "spec": {
+              "queryType": "infinity",
+              "refId": "variable",
               "infinityQuery": {
                 "columns": [
                   {
