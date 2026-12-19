@@ -34,7 +34,8 @@
                       "spec": {
                         "expr": "count(os_image_info{image=~\"$image\"})",
                         "instant": true,
-                        "range": false
+                        "range": false,
+                        "legendFormat": "Hosts reporting"
                       }
                     },
                     "refId": "A",
@@ -104,7 +105,8 @@
                       "spec": {
                         "expr": "count(os_image_info{image=~\"$image\"} and on (image, build_version) label_replace(os_image_catalog_info, \"build_version\", \"$1\", \"latest\", \"(.+)\"))",
                         "instant": true,
-                        "range": false
+                        "range": false,
+                        "legendFormat": "On latest build"
                       }
                     },
                     "refId": "A",
@@ -174,7 +176,8 @@
                       "spec": {
                         "expr": "count(time() - (os_image_info{image=~\"$image\"} * on (image, build_version) group_left os_image_build_superseded_timestamp_seconds) < 259200)",
                         "instant": true,
-                        "range": false
+                        "range": false,
+                        "legendFormat": "Newer build available"
                       }
                     },
                     "refId": "A",
@@ -244,7 +247,8 @@
                       "spec": {
                         "expr": "count(time() - (os_image_info{image=~\"$image\"} * on (image, build_version) group_left os_image_build_superseded_timestamp_seconds) >= 259200)",
                         "instant": true,
-                        "range": false
+                        "range": false,
+                        "legendFormat": "Behind ≥ 3 days"
                       }
                     },
                     "refId": "A",
@@ -314,7 +318,8 @@
                       "spec": {
                         "expr": "count(os_image_info{image=~\"$image\"} unless on (image, build_version) os_image_build_info) and on () count(os_image_build_info) > 0",
                         "instant": true,
-                        "range": false
+                        "range": false,
+                        "legendFormat": "Unknown build"
                       }
                     },
                     "refId": "A",
@@ -384,7 +389,8 @@
                       "spec": {
                         "expr": "count(os_image_catalog_info{kind=\"leaf\", image=~\"$image\"} unless on (image) os_image_info)",
                         "instant": true,
-                        "range": false
+                        "range": false,
+                        "legendFormat": "Images not deployed"
                       }
                     },
                     "refId": "A",
