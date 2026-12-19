@@ -1,4 +1,4 @@
 ---
-homelab_packer_runner_uv_version: "0.13.0"
-homelab_packer_runner_grype_version: "0.121.0"
-homelab_packer_runner_grype_sha256: "3a23dcb0dfe903131eabb4af9e8977ea2a47e2bbbec5aa15b60026ca5467d46d"
+homelab_packer_runner_uv_version: "0.14.0"
+homelab_packer_runner_grype_version: "0.124.0"
+homelab_packer_runner_grype_sha256: "a14ce619a68fc75982b570516d111db5e330274607fc1712da9b36b8805bdba4"
