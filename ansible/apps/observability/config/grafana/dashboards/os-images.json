@@ -531,9 +531,6 @@
                   "spec": {
                     "options": {
                       "excludeByName": {
-                        "image": true,
-                        "commit": true,
-                        "image_url": true,
                         "Time": true,
                         "Time 1": true,
                         "Time 2": true
@@ -777,6 +774,22 @@
                             "targetBlank": true
                           }
                         ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byRegexp",
+                      "options": "^(image|commit|image_url)$"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.hideFrom",
+                        "value": {
+                          "viz": true,
+                          "legend": false,
+                          "tooltip": false
+                        }
                       }
                     ]
                   }
@@ -1169,7 +1182,6 @@
                     "options": {
                       "excludeByName": {
                         "key": true,
-                        "commit": true,
                         "Time": true
                       },
                       "renameByName": {
@@ -1312,6 +1324,22 @@
                             "targetBlank": true
                           }
                         ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "commit"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.hideFrom",
+                        "value": {
+                          "viz": true,
+                          "legend": false,
+                          "tooltip": false
+                        }
                       }
                     ]
                   }
