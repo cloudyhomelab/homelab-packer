@@ -517,6 +517,16 @@
                 },
                 {
                   "kind": "Transformation",
+                  "group": "renameByRegex",
+                  "spec": {
+                    "options": {
+                      "regex": "^(.+) A$",
+                      "renamePattern": "$1"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
                   "group": "organize",
                   "spec": {
                     "options": {
@@ -1101,6 +1111,16 @@
                     "options": {
                       "byField": "key",
                       "mode": "outer"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "renameByRegex",
+                  "spec": {
+                    "options": {
+                      "regex": "^(.+) A$",
+                      "renamePattern": "$1"
                     }
                   }
                 },
