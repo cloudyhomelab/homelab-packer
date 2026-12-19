@@ -866,6 +866,7 @@
                   {
                     "matcher": {
                       "id": "byName",
+                      "scope": "nested",
                       "options": "URL"
                     },
                     "properties": [
@@ -988,6 +989,7 @@
                   {
                     "matcher": {
                       "id": "byName",
+                      "scope": "nested",
                       "options": "Datasets"
                     },
                     "properties": [
