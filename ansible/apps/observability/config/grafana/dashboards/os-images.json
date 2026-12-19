@@ -416,7 +416,7 @@
                           {
                             "selector": "Services",
                             "text": "Services",
-                            "type": "string"
+                            "type": "number"
                           },
                           {
                             "selector": "Datasets",
@@ -447,7 +447,7 @@
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "($all := IMAGES; $depth := function($p) { $p = '' ? 0 : 1 + $depth($all[IMAGE = $p].PARENT) }; [IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($b := BUILDS[0]; $d := $depth(PARENT); {'image': IMAGE, 'Image': $pad('', $d * 3, ' ') & ($d > 0 ? '└ ' : '') & IMAGE, 'Kind': KIND, 'Latest build': LATEST, 'Built': $b.BUILD_TIMESTAMP * 1000, 'Published': $b.PUBLISH_TIMESTAMP * 1000, 'Services': $join($b.SERVICES, ', '), 'Datasets': $count($b.STORAGE), 'Commit': $substring($b.PACKER_GIT_COMMIT, 0, 7), 'commit': $b.PACKER_GIT_COMMIT, 'Image file': $b.IMAGE_FILE, 'image_url': $b.IMAGE_URL})])",
+                        "root_selector": "($all := IMAGES; $depth := function($p) { $p = '' ? 0 : 1 + $depth($all[IMAGE = $p].PARENT) }; [IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($b := BUILDS[0]; $d := $depth(PARENT); {'image': IMAGE, 'Image': $pad('', $d * 3, ' ') & ($d > 0 ? '└ ' : '') & IMAGE, 'Kind': KIND, 'Latest build': LATEST, 'Built': $b.BUILD_TIMESTAMP * 1000, 'Published': $b.PUBLISH_TIMESTAMP * 1000, 'Services': $count($b.SERVICES), 'Datasets': $count($b.STORAGE), 'Commit': $substring($b.PACKER_GIT_COMMIT, 0, 7), 'commit': $b.PACKER_GIT_COMMIT, 'Image file': $b.IMAGE_FILE, 'image_url': $b.IMAGE_URL})])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
@@ -697,6 +697,27 @@
                             "title": "Rollout of ${__data.fields.image}",
                             "url": "/d/os-image-rollout?var-image=${__data.fields.image}",
                             "targetBlank": false
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Services"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "0": {
+                                "text": "—"
+                              }
+                            }
                           }
                         ]
                       }
