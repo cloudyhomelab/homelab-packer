@@ -893,7 +893,7 @@
         "spec": {
           "id": 7,
           "title": "Storage",
-          "description": "STORAGE of each image's latest build: datasets with their recordsize, mounted at /srv/<app>/<dataset>. Expand an image to list its apps.",
+          "description": "STORAGE of each image's latest build: one dataset per row with its recordsize, mounted at /srv/<app>/<dataset>. Expand an image to list its datasets.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -927,15 +927,15 @@
                             "type": "string"
                           },
                           {
-                            "selector": "Datasets",
-                            "text": "Datasets",
+                            "selector": "Dataset",
+                            "text": "Dataset",
                             "type": "string"
                           }
                         ],
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}][$count(BUILDS[0].STORAGE) > 0].($img := IMAGE; $st := BUILDS[0].STORAGE; $apps := $distinct($st.app); $summary := $count($apps) & ($count($apps) = 1 ? ' app' : ' apps') & ' · ' & $count($st) & ($count($st) = 1 ? ' dataset' : ' datasets'); $apps.($a := $; {'Image': $img, 'Summary': $summary, 'App': $a, 'Datasets': $join($st[app = $a].(dataset & ' ' & (recordsize ? recordsize : 'default')), ', ')}))])",
+                        "root_selector": "($size := {'default': 'background-color:#2c3235;color:#ccccdc', '32K': 'background-color:#5794F2;color:#ffffff', '1M': 'background-color:#B877D9;color:#ffffff'}; $other := 'background-color:#FF9830;color:#111217'; [IMAGES[OS in ${os:json} and IMAGE in ${image:json}][$count(BUILDS[0].STORAGE) > 0].($img := IMAGE; $st := BUILDS[0].STORAGE; $apps := $distinct($st.app); $summary := $count($apps) & ($count($apps) = 1 ? ' app' : ' apps') & ' · ' & $count($st) & ($count($st) = 1 ? ' dataset' : ' datasets'); $map($st, function($d) { ($rs := $d.recordsize ? $d.recordsize : 'default'; $style := $lookup($size, $rs); {'Image': $img, 'Summary': $summary, 'App': $d.app, 'Dataset': '<span style=\"display:inline-block;border:1px solid #5a5f66;border-radius:2px;padding-left:6px\">' & $d.dataset & '<span style=\"display:inline-block;border-radius:2px;padding:0 6px;margin-left:6px;' & ($style ? $style : $other) & '\">' & $rs & '</span></span>'}) }))])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
@@ -990,59 +990,14 @@
                     "matcher": {
                       "id": "byName",
                       "scope": "nested",
-                      "options": "Datasets"
+                      "options": "Dataset"
                     },
                     "properties": [
                       {
                         "id": "custom.cellOptions",
                         "value": {
-                          "type": "pill"
+                          "type": "markdown"
                         }
-                      },
-                      {
-                        "id": "custom.wrapText",
-                        "value": true
-                      },
-                      {
-                        "id": "mappings",
-                        "value": [
-                          {
-                            "type": "regex",
-                            "options": {
-                              "pattern": "/ default$/",
-                              "result": {
-                                "color": "#2c3235"
-                              }
-                            }
-                          },
-                          {
-                            "type": "regex",
-                            "options": {
-                              "pattern": "/ 32K$/",
-                              "result": {
-                                "color": "blue"
-                              }
-                            }
-                          },
-                          {
-                            "type": "regex",
-                            "options": {
-                              "pattern": "/ 1M$/",
-                              "result": {
-                                "color": "purple"
-                              }
-                            }
-                          },
-                          {
-                            "type": "regex",
-                            "options": {
-                              "pattern": "/ \\S+$/",
-                              "result": {
-                                "color": "orange"
-                              }
-                            }
-                          }
-                        ]
                       }
                     ]
                   }
