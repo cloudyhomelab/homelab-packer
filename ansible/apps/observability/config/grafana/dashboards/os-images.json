@@ -1129,7 +1129,7 @@
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($img := IMAGE; BUILDS.{'key': $img & ':' & BUILD_VERSION, 'Image': $img, 'Build': BUILD_VERSION, 'Built': BUILD_TIMESTAMP * 1000, 'Published': PUBLISH_TIMESTAMP * 1000, 'Superseded': SUPERSEDED_TIMESTAMP * 1000, 'Parent build': PARENT = '' ? '' : PARENT & ' ' & $split(PARENT_URL, '/')[-2], 'Check hash': CHECK_HASH = '' ? '' : $substring(CHECK_HASH, 0, 19) & '…', 'Commit': $substring(PACKER_GIT_COMMIT, 0, 7), 'commit': PACKER_GIT_COMMIT})])",
+                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($img := IMAGE; BUILDS.{'key': $img & ':' & BUILD_VERSION, 'Image': $img, 'Build': BUILD_VERSION, 'Built': BUILD_TIMESTAMP * 1000, 'Published': PUBLISH_TIMESTAMP * 1000, 'Superseded': SUPERSEDED_TIMESTAMP * 1000, 'Parent build': PARENT = '' ? '' : PARENT & ' ' & $split(PARENT_URL, '/')[-2], 'Check hash': CHECK_HASH, 'Commit': $substring(PACKER_GIT_COMMIT, 0, 7), 'commit': PACKER_GIT_COMMIT})])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
