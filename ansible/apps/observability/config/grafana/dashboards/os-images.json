@@ -934,7 +934,7 @@
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}][$count(BUILDS[0].STORAGE) > 0].($img := IMAGE; $st := BUILDS[0].STORAGE; $apps := $distinct($st.app); $summary := $count($apps) & ($count($apps) = 1 ? ' app' : ' apps') & ' · ' & $count($st) & ($count($st) = 1 ? ' dataset' : ' datasets'); $apps.($a := $; {'Image': $img, 'Summary': $summary, 'App': $a, 'Datasets': $join($st[app = $a].(dataset & ' ' & (recordsize ? recordsize : 'default')), ' · ')}))])",
+                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}][$count(BUILDS[0].STORAGE) > 0].($img := IMAGE; $st := BUILDS[0].STORAGE; $apps := $distinct($st.app); $summary := $count($apps) & ($count($apps) = 1 ? ' app' : ' apps') & ' · ' & $count($st) & ($count($st) = 1 ? ' dataset' : ' datasets'); $apps.($a := $; {'Image': $img, 'Summary': $summary, 'App': $a, 'Datasets': $join($st[app = $a].(dataset & ' ' & (recordsize ? recordsize : 'default')), ', ')}))])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
@@ -984,7 +984,67 @@
               },
               "fieldConfig": {
                 "defaults": {},
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Datasets"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "pill"
+                        }
+                      },
+                      {
+                        "id": "custom.wrapText",
+                        "value": true
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": "/ default$/",
+                              "result": {
+                                "color": "#2c3235"
+                              }
+                            }
+                          },
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": "/ 32K$/",
+                              "result": {
+                                "color": "blue"
+                              }
+                            }
+                          },
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": "/ 1M$/",
+                              "result": {
+                                "color": "purple"
+                              }
+                            }
+                          },
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": "/ \\S+$/",
+                              "result": {
+                                "color": "orange"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
