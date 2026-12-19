@@ -1137,6 +1137,18 @@
                       "renameByName": {
                         "Value": "Running on",
                         "Value #B": "Running on"
+                      },
+                      "indexByName": {
+                        "Image": 0,
+                        "Build": 1,
+                        "Built": 2,
+                        "Published": 3,
+                        "Superseded": 4,
+                        "Value": 5,
+                        "Value #B": 5,
+                        "Parent build": 6,
+                        "Check hash": 7,
+                        "Commit": 8
                       }
                     }
                   }
