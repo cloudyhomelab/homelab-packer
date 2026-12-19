@@ -1419,6 +1419,8 @@
               "name": "os-images"
             },
             "spec": {
+              "queryType": "infinity",
+              "refId": "variable",
               "infinityQuery": {
                 "columns": [
                   {
@@ -1474,6 +1476,8 @@
               "name": "os-images"
             },
             "spec": {
+              "queryType": "infinity",
+              "refId": "variable",
               "infinityQuery": {
                 "columns": [
                   {
