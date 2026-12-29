@@ -280,7 +280,7 @@
         "spec": {
           "id": 4,
           "title": "Oldest latest build",
-          "description": "Publish date of the image whose newest build is the oldest; max_age_days rebuilds it",
+          "description": "Build date of the image whose newest build is the oldest; max_age_days rebuilds it. Upstream images are left out: they follow upstream releases, not max_age_days",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -299,15 +299,15 @@
                       "spec": {
                         "columns": [
                           {
-                            "selector": "Published",
-                            "text": "Published",
+                            "selector": "Built",
+                            "text": "Built",
                             "type": "timestamp_epoch"
                           }
                         ],
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "([{'Published': $min(IMAGES[OS in ${os:json} and IMAGE in ${image:json}].BUILDS[0].PUBLISH_TIMESTAMP) * 1000}])",
+                        "root_selector": "([{'Built': $min(IMAGES[OS in ${os:json} and IMAGE in ${image:json}][KIND != 'upstream'].BUILDS[0].BUILD_TIMESTAMP) * 1000}])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
@@ -340,7 +340,7 @@
                   "calcs": [
                     "lastNotNull"
                   ],
-                  "fields": "/^Published$/",
+                  "fields": "/^Built$/",
                   "values": false
                 },
                 "textMode": "value"
