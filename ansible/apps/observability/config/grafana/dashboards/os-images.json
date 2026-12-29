@@ -784,12 +784,8 @@
                     },
                     "properties": [
                       {
-                        "id": "custom.hideFrom",
-                        "value": {
-                          "viz": true,
-                          "legend": false,
-                          "tooltip": false
-                        }
+                        "id": "custom.hideFrom.viz",
+                        "value": true
                       }
                     ]
                   }
@@ -1334,12 +1330,8 @@
                     },
                     "properties": [
                       {
-                        "id": "custom.hideFrom",
-                        "value": {
-                          "viz": true,
-                          "legend": false,
-                          "tooltip": false
-                        }
+                        "id": "custom.hideFrom.viz",
+                        "value": true
                       }
                     ]
                   }
