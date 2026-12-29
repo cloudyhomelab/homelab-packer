@@ -4,7 +4,7 @@ packer {
   required_plugins {
     qemu = {
       source  = "github.com/hashicorp/qemu"
-      version = "~> 1.1"
+      version = ">= 1.1.5, < 2.0.0"
     }
     ansible = {
       source  = "github.com/hashicorp/ansible"
