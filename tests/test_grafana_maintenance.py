@@ -74,7 +74,7 @@ def length(saved: dict) -> timedelta:
 
 
 def test_start_opens_a_window(grafana):
-    assert script.main(["start", "75m"]) == 0
+    assert script.main(["start", "--minutes", "75"]) == 0
     [saved] = grafana.saved
     assert saved["matchers"] == script.MATCHERS
     assert timedelta(minutes=74) < length(saved) <= timedelta(minutes=75)
@@ -83,7 +83,7 @@ def test_start_opens_a_window(grafana):
 
 def test_end_shortens_the_open_window(grafana):
     grafana.silences = [silence(60)]
-    assert script.main(["end", "10m"]) == 0
+    assert script.main(["end", "--minutes", "10"]) == 0
     [saved] = grafana.saved
     assert saved["id"] == "a"
     assert timedelta(minutes=9) < length(saved) <= timedelta(minutes=10)
@@ -100,13 +100,13 @@ def test_end_shortens_the_open_window(grafana):
 )
 def test_end_leaves_other_silences_alone(grafana, other):
     grafana.silences = [other]
-    assert script.main(["end", "10m"]) == 0
+    assert script.main(["end", "--minutes", "10"]) == 0
     assert grafana.saved == []
 
 
 def test_transient_errors_are_retried(grafana):
     grafana.failures = [503, 429]
-    assert script.main(["start", "75m"]) == 0
+    assert script.main(["start", "--minutes", "75"]) == 0
     assert len(grafana.saved) == 1
 
 
@@ -115,7 +115,7 @@ def test_transient_errors_are_retried(grafana):
 )
 def test_a_failing_grafana_only_warns(grafana, capsys, failures, requests):
     grafana.failures = failures
-    assert script.main(["start", "75m"]) == 0
+    assert script.main(["start", "--minutes", "75"]) == 0
     assert grafana.requests == requests
     assert grafana.saved == []
     assert "alerts may fire" in capsys.readouterr().err
@@ -123,18 +123,27 @@ def test_a_failing_grafana_only_warns(grafana, capsys, failures, requests):
 
 def test_a_truncated_response_only_warns(grafana, capsys):
     grafana.truncate = True
-    assert script.main(["end", "10m"]) == 0
+    assert script.main(["end", "--minutes", "10"]) == 0
     assert "alerts may fire" in capsys.readouterr().err
 
 
 def test_a_missing_token_only_warns(grafana, monkeypatch, capsys):
     monkeypatch.delenv("GRAFANA_MAINTENANCE_TOKEN")
-    assert script.main(["start", "75m"]) == 0
+    assert script.main(["start", "--minutes", "75"]) == 0
     assert grafana.requests == 0
     assert "is not set" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("args", [["start"], ["start", "75"], ["start", "0m"], ["stop", "5m"]])
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["start"],
+        ["start", "75"],
+        ["start", "--minutes", "75m"],
+        ["start", "--minutes", "0"],
+        ["stop", "--minutes", "5"],
+    ],
+)
 def test_bad_usage_fails(args):
     with pytest.raises(SystemExit) as error:
         script.main(args)

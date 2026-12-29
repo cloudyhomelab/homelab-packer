@@ -38,9 +38,9 @@ actions:
     # the window outlasts the timeout: a failed apply skips the last step and leaves it to lapse.
     # 10m lets new VMs report and old failures age out of Prometheus' 5m lookback
     steps:
-      - [/usr/local/bin/grafana-maintenance, start, 75m]
+      - [/usr/local/bin/grafana-maintenance, start, --minutes, "75"]
       - [/usr/bin/just, apply-domain, "{{ .domain }}", "{{ .input_dir }}"]
-      - [/usr/local/bin/grafana-maintenance, end, 10m]
+      - [/usr/local/bin/grafana-maintenance, end, --minutes, "10"]
     allow:
       - ref: refs/heads/main
         environment: deploy

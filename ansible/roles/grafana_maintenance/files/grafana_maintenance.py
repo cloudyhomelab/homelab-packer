@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Hold the Grafana alerts labelled maintenance=mute while their hosts are being replaced.
 
-- start 75m: open a window of that length
-- end 10m: cut the open windows to that long from now
+- start --minutes 75: open a window of that length
+- end --minutes 10: cut the open windows to that long from now
 - needs GRAFANA_URL and GRAFANA_MAINTENANCE_TOKEN
 """
 
@@ -12,7 +12,6 @@ import argparse
 import http.client
 import json
 import os
-import re
 import sys
 import time
 import urllib.error
@@ -92,11 +91,11 @@ def end(grafana: Grafana, now: datetime, length: timedelta) -> None:
         print(f"maintenance window ends at {until.isoformat()}")
 
 
-def minutes(text: str) -> timedelta:
-    match = re.fullmatch(r"([1-9][0-9]*)m", text)
-    if match is None:
-        raise argparse.ArgumentTypeError(f"{text!r} is not a number of minutes such as 75m")
-    return timedelta(minutes=int(match[1]))
+def positive_int(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"{value} is not at least 1")
+    return value
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -104,10 +103,12 @@ def main(argv: list[str] | None = None) -> int:
         prog="grafana-maintenance", description=__doc__.splitlines()[0]
     )
     parser.add_argument("action", choices=["start", "end"])
-    parser.add_argument("length", type=minutes, metavar="MINUTESm")
-    args = parser.parse_args(argv)
+    parser.add_argument("--minutes", type=positive_int, required=True)
 
+    args = parser.parse_args(argv)
     now = datetime.now(UTC).replace(microsecond=0)
+    length = timedelta(minutes=args.minutes)
+
     try:
         url = os.environ.get("GRAFANA_URL")
         token = os.environ.get("GRAFANA_MAINTENANCE_TOKEN")
@@ -115,9 +116,9 @@ def main(argv: list[str] | None = None) -> int:
             raise GrafanaError("GRAFANA_URL or GRAFANA_MAINTENANCE_TOKEN is not set")
         grafana = Grafana(url, token)
         if args.action == "start":
-            start(grafana, now, args.length)
+            start(grafana, now, length)
         else:
-            end(grafana, now, args.length)
+            end(grafana, now, length)
     except GrafanaError as error:
         # still 0: monitoring being down must not block the work the window is for
         print(f"warning: {args.action} failed, alerts may fire: {error}", file=sys.stderr)
