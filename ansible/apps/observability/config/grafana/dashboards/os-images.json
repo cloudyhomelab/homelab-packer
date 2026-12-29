@@ -1460,7 +1460,7 @@
               "x": 0,
               "y": 4,
               "width": 24,
-              "height": 16,
+              "height": 26,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-5"
@@ -1471,9 +1471,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 20,
+              "y": 30,
               "width": 12,
-              "height": 12,
+              "height": 16,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-6"
@@ -1484,9 +1484,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 20,
+              "y": 30,
               "width": 12,
-              "height": 12,
+              "height": 16,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-7"
@@ -1497,7 +1497,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 32,
+              "y": 46,
               "width": 24,
               "height": 14,
               "element": {
