@@ -1,14 +1,12 @@
 ---
-- name: install the packages the script needs
+- name: install python
   ansible.builtin.package:
-    name:
-      - curl
-      - jq
+    name: python3
     state: present
 
 - name: install the grafana maintenance script
   ansible.builtin.copy:
-    src: grafana-maintenance
+    src: grafana_maintenance.py
     dest: /usr/local/bin/grafana-maintenance
     owner: root
     group: root
