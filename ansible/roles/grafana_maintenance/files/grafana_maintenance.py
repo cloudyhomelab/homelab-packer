@@ -107,14 +107,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("length", type=minutes, metavar="MINUTESm")
     args = parser.parse_args(argv)
 
-    action = start if args.action == "start" else end
     now = datetime.now(UTC).replace(microsecond=0)
     try:
         url = os.environ.get("GRAFANA_URL")
         token = os.environ.get("GRAFANA_MAINTENANCE_TOKEN")
         if not url or not token:
             raise GrafanaError("GRAFANA_URL or GRAFANA_MAINTENANCE_TOKEN is not set")
-        action(Grafana(url, token), now, args.length)
+        grafana = Grafana(url, token)
+        if args.action == "start":
+            start(grafana, now, args.length)
+        else:
+            end(grafana, now, args.length)
     except GrafanaError as error:
         # still 0: monitoring being down must not block the work the window is for
         print(f"warning: {args.action} failed, alerts may fire: {error}", file=sys.stderr)
