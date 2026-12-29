@@ -80,7 +80,7 @@
                 "colorMode": "value",
                 "graphMode": "none",
                 "justifyMode": "auto",
-                "orientation": "horizontal",
+                "orientation": "vertical",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
@@ -255,7 +255,7 @@
                   "calcs": [
                     "lastNotNull"
                   ],
-                  "fields": "",
+                  "fields": "/^Published$/",
                   "values": false
                 },
                 "textMode": "value"
@@ -280,7 +280,7 @@
         "spec": {
           "id": 4,
           "title": "Oldest latest build",
-          "description": "Publish date of the image whose newest build is the oldest; max_age_days rebuilds it",
+          "description": "Build date of the image whose newest build is the oldest; max_age_days rebuilds it. Upstream images are left out: they follow upstream releases, not max_age_days",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -299,15 +299,15 @@
                       "spec": {
                         "columns": [
                           {
-                            "selector": "Published",
-                            "text": "Published",
+                            "selector": "Built",
+                            "text": "Built",
                             "type": "timestamp_epoch"
                           }
                         ],
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "([{'Published': $min(IMAGES[OS in ${os:json} and IMAGE in ${image:json}].BUILDS[0].PUBLISH_TIMESTAMP) * 1000}])",
+                        "root_selector": "([{'Built': $min(IMAGES[OS in ${os:json} and IMAGE in ${image:json}][KIND != 'upstream'].BUILDS[0].BUILD_TIMESTAMP) * 1000}])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
@@ -340,7 +340,7 @@
                   "calcs": [
                     "lastNotNull"
                   ],
-                  "fields": "",
+                  "fields": "/^Built$/",
                   "values": false
                 },
                 "textMode": "value"
@@ -352,7 +352,7 @@
                     "mode": "fixed",
                     "fixedColor": "text"
                   },
-                  "noValue": "never"
+                  "noValue": "—"
                 },
                 "overrides": []
               }
@@ -442,12 +442,17 @@
                             "selector": "image_url",
                             "text": "image_url",
                             "type": "string"
+                          },
+                          {
+                            "selector": "rollout_url",
+                            "text": "rollout_url",
+                            "type": "string"
                           }
                         ],
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "($all := IMAGES; $depth := function($p) { $p = '' ? 0 : 1 + $depth($all[IMAGE = $p].PARENT) }; [IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($b := BUILDS[0]; $d := $depth(PARENT); {'image': IMAGE, 'Image': $pad('', $d * 3, ' ') & ($d > 0 ? '└ ' : '') & IMAGE, 'Kind': KIND, 'Latest build': LATEST, 'Built': $b.BUILD_TIMESTAMP * 1000, 'Published': $b.PUBLISH_TIMESTAMP * 1000, 'Services': $count($b.SERVICES), 'Datasets': $count($b.STORAGE), 'Commit': $substring($b.PACKER_GIT_COMMIT, 0, 7), 'commit': $b.PACKER_GIT_COMMIT, 'Image file': $b.IMAGE_FILE, 'image_url': $b.IMAGE_URL})])",
+                        "root_selector": "($all := IMAGES; $depth := function($p) { $p = '' ? 0 : 1 + $depth($all[IMAGE = $p].PARENT) }; [IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($b := BUILDS[0]; $d := $depth(PARENT); {'image': IMAGE, 'Image': $pad('', $d * 3, ' ') & ($d > 0 ? '└ ' : '') & IMAGE, 'Kind': KIND, 'rollout_url': KIND = 'leaf' ? '/d/os-image-rollout?var-image=' & IMAGE : '', 'Latest build': LATEST, 'Built': $b.BUILD_TIMESTAMP * 1000, 'Published': $b.PUBLISH_TIMESTAMP * 1000, 'Services': $count($b.SERVICES), 'Datasets': $count($b.STORAGE), 'Commit': $b.PACKER_GIT_COMMIT, 'commit': $replace($b.PACKER_GIT_COMMIT, '-dirty', ''), 'Image file': $b ? 'Download' : '', 'image_url': $replace($b.IMAGE_URL, /^https?:\\/\\/[^\\/]+/, 'https://s3-api.cloudyhome.net')})])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
@@ -609,7 +614,7 @@
                             "options": {
                               "0": {
                                 "text": "not deployed",
-                                "color": "text"
+                                "color": "yellow"
                               }
                             }
                           },
@@ -618,7 +623,8 @@
                             "options": {
                               "match": "null",
                               "result": {
-                                "text": "—"
+                                "text": "—",
+                                "color": "text"
                               }
                             }
                           }
@@ -629,10 +635,23 @@
                         "value": [
                           {
                             "title": "Rollout of ${__data.fields.image}",
-                            "url": "/d/os-image-rollout?var-image=${__data.fields.image}",
+                            "url": "${__data.fields.rollout_url}",
                             "targetBlank": false
                           }
                         ]
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "text"
+                        }
                       }
                     ]
                   },
@@ -659,7 +678,8 @@
                             "options": {
                               "match": "null",
                               "result": {
-                                "text": "—"
+                                "text": "—",
+                                "color": "text"
                               }
                             }
                           }
@@ -692,7 +712,7 @@
                         "value": [
                           {
                             "title": "Rollout of ${__data.fields.image}",
-                            "url": "/d/os-image-rollout?var-image=${__data.fields.image}",
+                            "url": "${__data.fields.rollout_url}",
                             "targetBlank": false
                           }
                         ]
@@ -769,7 +789,7 @@
                         "id": "links",
                         "value": [
                           {
-                            "title": "Download ${__value.raw}",
+                            "title": "Download ${__data.fields.image_url}",
                             "url": "${__data.fields.image_url}",
                             "targetBlank": true
                           }
@@ -780,16 +800,24 @@
                   {
                     "matcher": {
                       "id": "byRegexp",
-                      "options": "^(image|commit|image_url)$"
+                      "options": "^(image|commit|image_url|rollout_url)$"
                     },
                     "properties": [
                       {
-                        "id": "custom.hideFrom",
-                        "value": {
-                          "viz": true,
-                          "legend": false,
-                          "tooltip": false
-                        }
+                        "id": "custom.hideFrom.viz",
+                        "value": true
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Image"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 340
                       }
                     ]
                   }
@@ -1046,7 +1074,7 @@
         "spec": {
           "id": 8,
           "title": "Builds in the bucket",
-          "description": "Every build still published, newest first: the newest retain_images of each image plus protected ones. Superseded is when the next newer build was published.",
+          "description": "Every build still published, grouped by image in tree order, newest first within each: the newest retain_images of each image plus protected ones. Superseded is when the next newer build was published.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1118,7 +1146,7 @@
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($img := IMAGE; BUILDS.{'key': $img & ':' & BUILD_VERSION, 'Image': $img, 'Build': BUILD_VERSION, 'Built': BUILD_TIMESTAMP * 1000, 'Published': PUBLISH_TIMESTAMP * 1000, 'Superseded': SUPERSEDED_TIMESTAMP * 1000, 'Parent build': PARENT = '' ? '' : PARENT & ' ' & $split(PARENT_URL, '/')[-2], 'Check hash': CHECK_HASH, 'Commit': $substring(PACKER_GIT_COMMIT, 0, 7), 'commit': PACKER_GIT_COMMIT})])",
+                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($img := IMAGE; BUILDS.{'key': $img & ':' & BUILD_VERSION, 'Image': $img, 'Build': BUILD_VERSION, 'Built': BUILD_TIMESTAMP * 1000, 'Published': PUBLISH_TIMESTAMP * 1000, 'Superseded': SUPERSEDED_TIMESTAMP * 1000, 'Parent build': PARENT = '' ? '—' : PARENT & ' ' & $split(PARENT_URL, '/')[-2], 'Check hash': CHECK_HASH = '' ? '—' : $substring($replace(CHECK_HASH, 'sha256:', ''), 0, 12), 'Commit': PACKER_GIT_COMMIT, 'commit': $replace(PACKER_GIT_COMMIT, '-dirty', '')})])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
@@ -1334,12 +1362,32 @@
                     },
                     "properties": [
                       {
-                        "id": "custom.hideFrom",
-                        "value": {
-                          "viz": true,
-                          "legend": false,
-                          "tooltip": false
-                        }
+                        "id": "custom.hideFrom.viz",
+                        "value": true
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Image"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 280
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Parent build"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 400
                       }
                     ]
                   }
@@ -1412,7 +1460,7 @@
               "x": 0,
               "y": 4,
               "width": 24,
-              "height": 16,
+              "height": 26,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-5"
@@ -1423,9 +1471,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 20,
+              "y": 30,
               "width": 12,
-              "height": 12,
+              "height": 16,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-6"
@@ -1436,9 +1484,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 20,
+              "y": 30,
               "width": 12,
-              "height": 12,
+              "height": 16,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-7"
@@ -1449,7 +1497,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 32,
+              "y": 46,
               "width": 24,
               "height": 14,
               "element": {
