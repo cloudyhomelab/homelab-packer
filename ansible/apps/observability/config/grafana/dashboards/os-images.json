@@ -447,7 +447,7 @@
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "($all := IMAGES; $depth := function($p) { $p = '' ? 0 : 1 + $depth($all[IMAGE = $p].PARENT) }; [IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($b := BUILDS[0]; $d := $depth(PARENT); {'image': IMAGE, 'Image': $pad('', $d * 3, ' ') & ($d > 0 ? '└ ' : '') & IMAGE, 'Kind': KIND, 'Latest build': LATEST, 'Built': $b.BUILD_TIMESTAMP * 1000, 'Published': $b.PUBLISH_TIMESTAMP * 1000, 'Services': $count($b.SERVICES), 'Datasets': $count($b.STORAGE), 'Commit': $b.PACKER_GIT_COMMIT, 'commit': $replace($b.PACKER_GIT_COMMIT, '-dirty', ''), 'Image file': $b.IMAGE_FILE, 'image_url': $replace($b.IMAGE_URL, /^https?:\\/\\/[^\\/]+/, 'https://s3-api.cloudyhome.net')})])",
+                        "root_selector": "($all := IMAGES; $depth := function($p) { $p = '' ? 0 : 1 + $depth($all[IMAGE = $p].PARENT) }; [IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($b := BUILDS[0]; $d := $depth(PARENT); {'image': IMAGE, 'Image': $pad('', $d * 3, ' ') & ($d > 0 ? '└ ' : '') & IMAGE, 'Kind': KIND, 'Latest build': LATEST, 'Built': $b.BUILD_TIMESTAMP * 1000, 'Published': $b.PUBLISH_TIMESTAMP * 1000, 'Services': $count($b.SERVICES), 'Datasets': $count($b.STORAGE), 'Commit': $b.PACKER_GIT_COMMIT, 'commit': $replace($b.PACKER_GIT_COMMIT, '-dirty', ''), 'Image file': $b ? 'Download' : '', 'image_url': $replace($b.IMAGE_URL, /^https?:\\/\\/[^\\/]+/, 'https://s3-api.cloudyhome.net')})])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
@@ -769,7 +769,7 @@
                         "id": "links",
                         "value": [
                           {
-                            "title": "Download ${__value.raw}",
+                            "title": "Download ${__data.fields.image_url}",
                             "url": "${__data.fields.image_url}",
                             "targetBlank": true
                           }
@@ -786,6 +786,18 @@
                       {
                         "id": "custom.hideFrom.viz",
                         "value": true
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Image"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 340
                       }
                     ]
                   }
@@ -1114,7 +1126,7 @@
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($img := IMAGE; BUILDS.{'key': $img & ':' & BUILD_VERSION, 'Image': $img, 'Build': BUILD_VERSION, 'Built': BUILD_TIMESTAMP * 1000, 'Published': PUBLISH_TIMESTAMP * 1000, 'Superseded': SUPERSEDED_TIMESTAMP * 1000, 'Parent build': PARENT = '' ? '' : PARENT & ' ' & $split(PARENT_URL, '/')[-2], 'Check hash': CHECK_HASH, 'Commit': PACKER_GIT_COMMIT, 'commit': $replace(PACKER_GIT_COMMIT, '-dirty', '')})])",
+                        "root_selector": "([IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($img := IMAGE; BUILDS.{'key': $img & ':' & BUILD_VERSION, 'Image': $img, 'Build': BUILD_VERSION, 'Built': BUILD_TIMESTAMP * 1000, 'Published': PUBLISH_TIMESTAMP * 1000, 'Superseded': SUPERSEDED_TIMESTAMP * 1000, 'Parent build': PARENT = '' ? '' : PARENT & ' ' & $split(PARENT_URL, '/')[-2], 'Check hash': $substring($replace(CHECK_HASH, 'sha256:', ''), 0, 12), 'Commit': PACKER_GIT_COMMIT, 'commit': $replace(PACKER_GIT_COMMIT, '-dirty', '')})])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
@@ -1332,6 +1344,30 @@
                       {
                         "id": "custom.hideFrom.viz",
                         "value": true
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Image"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 280
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Parent build"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 400
                       }
                     ]
                   }
