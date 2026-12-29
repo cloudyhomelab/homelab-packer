@@ -1,5 +1,6 @@
 apiVersion: 1
 
+# maintenance: mute marks the rules a VM replacement trips; a maintenance window silences that label
 groups:
   - orgId: 1
     name: hosts
@@ -14,6 +15,8 @@ groups:
         for: 0s
         noDataState: OK
         execErrState: Error
+        labels:
+          maintenance: mute
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -64,6 +67,8 @@ groups:
         for: 2m
         noDataState: OK
         execErrState: Error
+        labels:
+          maintenance: mute
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -141,6 +146,8 @@ groups:
         for: 10m
         noDataState: OK
         execErrState: Error
+        labels:
+          maintenance: mute
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -195,6 +202,8 @@ groups:
         for: 2m
         noDataState: OK
         execErrState: Error
+        labels:
+          maintenance: mute
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
