@@ -352,7 +352,7 @@
                     "mode": "fixed",
                     "fixedColor": "text"
                   },
-                  "noValue": "never"
+                  "noValue": "—"
                 },
                 "overrides": []
               }
