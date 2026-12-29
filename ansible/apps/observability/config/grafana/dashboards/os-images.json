@@ -442,12 +442,17 @@
                             "selector": "image_url",
                             "text": "image_url",
                             "type": "string"
+                          },
+                          {
+                            "selector": "rollout_url",
+                            "text": "rollout_url",
+                            "type": "string"
                           }
                         ],
                         "format": "table",
                         "parser": "backend",
                         "refId": "A",
-                        "root_selector": "($all := IMAGES; $depth := function($p) { $p = '' ? 0 : 1 + $depth($all[IMAGE = $p].PARENT) }; [IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($b := BUILDS[0]; $d := $depth(PARENT); {'image': IMAGE, 'Image': $pad('', $d * 3, ' ') & ($d > 0 ? '└ ' : '') & IMAGE, 'Kind': KIND, 'Latest build': LATEST, 'Built': $b.BUILD_TIMESTAMP * 1000, 'Published': $b.PUBLISH_TIMESTAMP * 1000, 'Services': $count($b.SERVICES), 'Datasets': $count($b.STORAGE), 'Commit': $b.PACKER_GIT_COMMIT, 'commit': $replace($b.PACKER_GIT_COMMIT, '-dirty', ''), 'Image file': $b ? 'Download' : '', 'image_url': $replace($b.IMAGE_URL, /^https?:\\/\\/[^\\/]+/, 'https://s3-api.cloudyhome.net')})])",
+                        "root_selector": "($all := IMAGES; $depth := function($p) { $p = '' ? 0 : 1 + $depth($all[IMAGE = $p].PARENT) }; [IMAGES[OS in ${os:json} and IMAGE in ${image:json}].($b := BUILDS[0]; $d := $depth(PARENT); {'image': IMAGE, 'Image': $pad('', $d * 3, ' ') & ($d > 0 ? '└ ' : '') & IMAGE, 'Kind': KIND, 'rollout_url': KIND = 'leaf' ? '/d/os-image-rollout?var-image=' & IMAGE : '', 'Latest build': LATEST, 'Built': $b.BUILD_TIMESTAMP * 1000, 'Published': $b.PUBLISH_TIMESTAMP * 1000, 'Services': $count($b.SERVICES), 'Datasets': $count($b.STORAGE), 'Commit': $b.PACKER_GIT_COMMIT, 'commit': $replace($b.PACKER_GIT_COMMIT, '-dirty', ''), 'Image file': $b ? 'Download' : '', 'image_url': $replace($b.IMAGE_URL, /^https?:\\/\\/[^\\/]+/, 'https://s3-api.cloudyhome.net')})])",
                         "source": "url",
                         "type": "json",
                         "url": "https://s3-api.cloudyhome.net/os-image-staging/images.json",
@@ -609,7 +614,7 @@
                             "options": {
                               "0": {
                                 "text": "not deployed",
-                                "color": "text"
+                                "color": "yellow"
                               }
                             }
                           },
@@ -618,7 +623,8 @@
                             "options": {
                               "match": "null",
                               "result": {
-                                "text": "—"
+                                "text": "—",
+                                "color": "text"
                               }
                             }
                           }
@@ -629,10 +635,23 @@
                         "value": [
                           {
                             "title": "Rollout of ${__data.fields.image}",
-                            "url": "/d/os-image-rollout?var-image=${__data.fields.image}",
+                            "url": "${__data.fields.rollout_url}",
                             "targetBlank": false
                           }
                         ]
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "text"
+                        }
                       }
                     ]
                   },
@@ -659,7 +678,8 @@
                             "options": {
                               "match": "null",
                               "result": {
-                                "text": "—"
+                                "text": "—",
+                                "color": "text"
                               }
                             }
                           }
@@ -692,7 +712,7 @@
                         "value": [
                           {
                             "title": "Rollout of ${__data.fields.image}",
-                            "url": "/d/os-image-rollout?var-image=${__data.fields.image}",
+                            "url": "${__data.fields.rollout_url}",
                             "targetBlank": false
                           }
                         ]
@@ -780,7 +800,7 @@
                   {
                     "matcher": {
                       "id": "byRegexp",
-                      "options": "^(image|commit|image_url)$"
+                      "options": "^(image|commit|image_url|rollout_url)$"
                     },
                     "properties": [
                       {
