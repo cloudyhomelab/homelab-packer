@@ -3,3 +3,5 @@ s3_publish:
 
 homelab_infra:
   pass_through: [SOPS_AGE_KEY_FILE, TF_PLUGIN_CACHE_DIR]
+  secrets: [GRAFANA_MAINTENANCE_TOKEN]
+  set: {GRAFANA_URL: "https://grafana.cloudyhome.net"}

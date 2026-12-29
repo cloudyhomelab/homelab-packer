@@ -35,8 +35,12 @@ actions:
     lock: homelab-infra-tofu
     timeout: 1h
     approvers: [binarycodes]
+    # the window outlasts the timeout: a failed apply skips the last step and leaves it to lapse.
+    # 10m lets new VMs report and old failures age out of Prometheus' 5m lookback
     steps:
+      - [/usr/local/bin/grafana-maintenance, start, 75m]
       - [/usr/bin/just, apply-domain, "{{ .domain }}", "{{ .input_dir }}"]
+      - [/usr/local/bin/grafana-maintenance, end, 10m]
     allow:
       - ref: refs/heads/main
         environment: deploy
