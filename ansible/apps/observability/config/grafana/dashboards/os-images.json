@@ -255,7 +255,7 @@
                   "calcs": [
                     "lastNotNull"
                   ],
-                  "fields": "",
+                  "fields": "/^Published$/",
                   "values": false
                 },
                 "textMode": "value"
@@ -340,7 +340,7 @@
                   "calcs": [
                     "lastNotNull"
                   ],
-                  "fields": "",
+                  "fields": "/^Published$/",
                   "values": false
                 },
                 "textMode": "value"
