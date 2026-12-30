@@ -109,7 +109,9 @@
                 }
               ],
               "transformations": [],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -304,6 +306,10 @@
                           "type": "gauge",
                           "valueDisplayMode": "text"
                         }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
                       }
                     ]
                   },
@@ -314,11 +320,15 @@
                     },
                     "properties": [
                       {
+                        "id": "displayName",
+                        "value": "Domain"
+                      },
+                      {
                         "id": "links",
                         "value": [
                           {
                             "title": "Filter on this domain",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-domain=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${client:queryparam}\u0026var-domain=${__value.raw}"
                           }
                         ]
                       }
@@ -331,11 +341,19 @@
                     },
                     "properties": [
                       {
+                        "id": "displayName",
+                        "value": "Client"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 130
+                      },
+                      {
                         "id": "links",
                         "value": [
                           {
                             "title": "Filter on this client",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-client=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${domain:queryparam}\u0026var-client=${__value.raw}"
                           }
                         ]
                       }
@@ -344,7 +362,8 @@
                 ]
               }
             }
-          }
+          },
+          "description": "Includes names blocked by rpz.block, which are answered with NXDOMAIN; compare with Top blocked"
         }
       },
       "panel-12": {
@@ -441,6 +460,10 @@
                           "type": "gauge",
                           "valueDisplayMode": "text"
                         }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
                       }
                     ]
                   },
@@ -451,13 +474,33 @@
                     },
                     "properties": [
                       {
+                        "id": "displayName",
+                        "value": "Domain"
+                      },
+                      {
                         "id": "links",
                         "value": [
                           {
                             "title": "Filter on this domain",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-domain=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${client:queryparam}\u0026var-domain=${__value.raw}"
                           }
                         ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "qtype"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Type"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 80
                       }
                     ]
                   }
@@ -561,6 +604,10 @@
                           "type": "gauge",
                           "valueDisplayMode": "text"
                         }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 400
                       }
                     ]
                   },
@@ -571,11 +618,15 @@
                     },
                     "properties": [
                       {
+                        "id": "displayName",
+                        "value": "Domain"
+                      },
+                      {
                         "id": "links",
                         "value": [
                           {
                             "title": "Filter on this domain",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-domain=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${client:queryparam}\u0026var-domain=${__value.raw}"
                           }
                         ]
                       }
@@ -588,13 +639,53 @@
                     },
                     "properties": [
                       {
+                        "id": "displayName",
+                        "value": "Client"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 130
+                      },
+                      {
                         "id": "links",
                         "value": [
                           {
                             "title": "Filter on this client",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-client=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${domain:queryparam}\u0026var-client=${__value.raw}"
                           }
                         ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "qtype"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Type"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "rcode"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Response"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 110
                       }
                     ]
                   }
@@ -841,7 +932,7 @@
         "spec": {
           "id": 3,
           "title": "Failed",
-          "description": "Queries answered with SERVFAIL or another error",
+          "description": "Queries answered with an error. Errors: SERVFAIL, timeouts and other failures. Refused: REFUSED answers",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -858,11 +949,32 @@
                         "name": "loki"
                       },
                       "spec": {
-                        "expr": "sum(count_over_time({container=\"bind9\", instance=~\"$instance\"} |= \"query failed\" | regexp `client @\\S+ (?P\u003cclient\u003e[^#]+)#\\d+ \\(\\S+\\): query failed \\((?P\u003crcode\u003e[^)]+)\\) for (?P\u003cqname\u003e[^/]+)/\\S+/(?P\u003cqtype\u003e\\S+)` | client=~\"$client\" | qname=~\"(?i).*$domain.*\" [$__range]))",
-                        "queryType": "instant"
+                        "expr": "sum(count_over_time({container=\"bind9\", instance=~\"$instance\"} |= \"query failed\" | regexp `client @\\S+ (?P\u003cclient\u003e[^#]+)#\\d+ \\(\\S+\\): query failed \\((?P\u003crcode\u003e[^)]+)\\) for (?P\u003cqname\u003e[^/]+)/\\S+/(?P\u003cqtype\u003e\\S+)` | rcode!=\"REFUSED\" | client=~\"$client\" | qname=~\"(?i).*$domain.*\" [$__range])) or vector(0)",
+                        "queryType": "instant",
+                        "legendFormat": "Errors"
                       }
                     },
                     "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "loki"
+                      },
+                      "spec": {
+                        "expr": "sum(count_over_time({container=\"bind9\", instance=~\"$instance\"} |= \"query failed\" | regexp `client @\\S+ (?P\u003cclient\u003e[^#]+)#\\d+ \\(\\S+\\): query failed \\((?P\u003crcode\u003e[^)]+)\\) for (?P\u003cqname\u003e[^/]+)/\\S+/(?P\u003cqtype\u003e\\S+)` | rcode=\"REFUSED\" | client=~\"$client\" | qname=~\"(?i).*$domain.*\" [$__range])) or vector(0)",
+                        "queryType": "instant",
+                        "legendFormat": "Refused"
+                      }
+                    },
+                    "refId": "B",
                     "hidden": false
                   }
                 }
@@ -886,7 +998,8 @@
                   "fields": "",
                   "values": false
                 },
-                "textMode": "value"
+                "textMode": "value_and_name",
+                "orientation": "vertical"
               },
               "fieldConfig": {
                 "defaults": {
@@ -897,7 +1010,23 @@
                   },
                   "noValue": "0"
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Refused"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "purple",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -1003,7 +1132,9 @@
                 }
               ],
               "transformations": [],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -1076,7 +1207,9 @@
                 }
               ],
               "transformations": [],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -1210,6 +1343,10 @@
                           "type": "gauge",
                           "valueDisplayMode": "text"
                         }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
                       }
                     ]
                   },
@@ -1220,11 +1357,15 @@
                     },
                     "properties": [
                       {
+                        "id": "displayName",
+                        "value": "Domain"
+                      },
+                      {
                         "id": "links",
                         "value": [
                           {
                             "title": "Filter on this domain",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-domain=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${client:queryparam}\u0026var-domain=${__value.raw}"
                           }
                         ]
                       }
@@ -1340,11 +1481,19 @@
                     },
                     "properties": [
                       {
+                        "id": "displayName",
+                        "value": "Client"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 130
+                      },
+                      {
                         "id": "links",
                         "value": [
                           {
                             "title": "Filter on this client",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-client=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${domain:queryparam}\u0026var-client=${__value.raw}"
                           }
                         ]
                       }
@@ -1450,6 +1599,10 @@
                           "type": "gauge",
                           "valueDisplayMode": "text"
                         }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
                       }
                     ]
                   },
@@ -1460,11 +1613,15 @@
                     },
                     "properties": [
                       {
+                        "id": "displayName",
+                        "value": "Domain"
+                      },
+                      {
                         "id": "links",
                         "value": [
                           {
                             "title": "Filter on this domain",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-domain=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${client:queryparam}\u0026var-domain=${__value.raw}"
                           }
                         ]
                       }
@@ -1477,11 +1634,19 @@
                     },
                     "properties": [
                       {
+                        "id": "displayName",
+                        "value": "Client"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 130
+                      },
+                      {
                         "id": "links",
                         "value": [
                           {
                             "title": "Filter on this client",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-client=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${domain:queryparam}\u0026var-client=${__value.raw}"
                           }
                         ]
                       }
