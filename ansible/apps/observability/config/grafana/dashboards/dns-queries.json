@@ -320,7 +320,7 @@
                         "value": [
                           {
                             "title": "Filter on this domain",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-domain=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${client:queryparam}\u0026var-domain=${__value.raw}"
                           }
                         ]
                       }
@@ -337,7 +337,7 @@
                         "value": [
                           {
                             "title": "Filter on this client",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-client=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${domain:queryparam}\u0026var-client=${__value.raw}"
                           }
                         ]
                       }
@@ -458,7 +458,7 @@
                         "value": [
                           {
                             "title": "Filter on this domain",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-domain=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${client:queryparam}\u0026var-domain=${__value.raw}"
                           }
                         ]
                       }
@@ -578,7 +578,7 @@
                         "value": [
                           {
                             "title": "Filter on this domain",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-domain=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${client:queryparam}\u0026var-domain=${__value.raw}"
                           }
                         ]
                       }
@@ -595,7 +595,7 @@
                         "value": [
                           {
                             "title": "Filter on this client",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-client=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${domain:queryparam}\u0026var-client=${__value.raw}"
                           }
                         ]
                       }
@@ -1289,7 +1289,7 @@
                         "value": [
                           {
                             "title": "Filter on this domain",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-domain=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${client:queryparam}\u0026var-domain=${__value.raw}"
                           }
                         ]
                       }
@@ -1409,7 +1409,7 @@
                         "value": [
                           {
                             "title": "Filter on this client",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-client=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${domain:queryparam}\u0026var-client=${__value.raw}"
                           }
                         ]
                       }
@@ -1529,7 +1529,7 @@
                         "value": [
                           {
                             "title": "Filter on this domain",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-domain=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${client:queryparam}\u0026var-domain=${__value.raw}"
                           }
                         ]
                       }
@@ -1546,7 +1546,7 @@
                         "value": [
                           {
                             "title": "Filter on this client",
-                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026var-client=${__value.raw}"
+                            "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${domain:queryparam}\u0026var-client=${__value.raw}"
                           }
                         ]
                       }
