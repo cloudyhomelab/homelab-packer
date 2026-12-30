@@ -12,6 +12,7 @@ ContainerName=immich_server
 Image=immich-server.image
 Network=immich.network
 Volume=/srv/immich/library:/data
+Volume=immich-cache.volume:/cache:U
 PublishPort=2283:2283
 EnvironmentFile=/var/app/immich/config/immich.env
 EnvironmentFile=/run/app/immich/private/db.env
@@ -24,6 +25,8 @@ Notify=healthy
 
 [Service]
 Restart=always
+# started only once healthy, and a release may migrate the database first
+TimeoutStartSec=15min
 
 [Install]
 WantedBy=multi-user.target
