@@ -24,6 +24,8 @@ Notify=healthy
 
 [Service]
 Restart=always
+# started only once healthy, and a release may migrate the database first
+TimeoutStartSec=15min
 
 [Install]
 WantedBy=multi-user.target
