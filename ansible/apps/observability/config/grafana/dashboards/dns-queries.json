@@ -306,6 +306,10 @@
                           "type": "gauge",
                           "valueDisplayMode": "text"
                         }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
                       }
                     ]
                   },
@@ -315,6 +319,10 @@
                       "options": "qname"
                     },
                     "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Domain"
+                      },
                       {
                         "id": "links",
                         "value": [
@@ -332,6 +340,14 @@
                       "options": "client"
                     },
                     "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Client"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 130
+                      },
                       {
                         "id": "links",
                         "value": [
@@ -444,6 +460,10 @@
                           "type": "gauge",
                           "valueDisplayMode": "text"
                         }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
                       }
                     ]
                   },
@@ -454,6 +474,10 @@
                     },
                     "properties": [
                       {
+                        "id": "displayName",
+                        "value": "Domain"
+                      },
+                      {
                         "id": "links",
                         "value": [
                           {
@@ -461,6 +485,22 @@
                             "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${client:queryparam}\u0026var-domain=${__value.raw}"
                           }
                         ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "qtype"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Type"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 80
                       }
                     ]
                   }
@@ -564,6 +604,10 @@
                           "type": "gauge",
                           "valueDisplayMode": "text"
                         }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 400
                       }
                     ]
                   },
@@ -573,6 +617,10 @@
                       "options": "qname"
                     },
                     "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Domain"
+                      },
                       {
                         "id": "links",
                         "value": [
@@ -591,6 +639,14 @@
                     },
                     "properties": [
                       {
+                        "id": "displayName",
+                        "value": "Client"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 130
+                      },
+                      {
                         "id": "links",
                         "value": [
                           {
@@ -598,6 +654,38 @@
                             "url": "/d/dns-queries?${__url_time_range}\u0026${instance:queryparam}\u0026${domain:queryparam}\u0026var-client=${__value.raw}"
                           }
                         ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "qtype"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Type"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "rcode"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Response"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 110
                       }
                     ]
                   }
@@ -1275,6 +1363,10 @@
                           "type": "gauge",
                           "valueDisplayMode": "text"
                         }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
                       }
                     ]
                   },
@@ -1284,6 +1376,10 @@
                       "options": "qname"
                     },
                     "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Domain"
+                      },
                       {
                         "id": "links",
                         "value": [
@@ -1405,6 +1501,14 @@
                     },
                     "properties": [
                       {
+                        "id": "displayName",
+                        "value": "Client"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 130
+                      },
+                      {
                         "id": "links",
                         "value": [
                           {
@@ -1515,6 +1619,10 @@
                           "type": "gauge",
                           "valueDisplayMode": "text"
                         }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
                       }
                     ]
                   },
@@ -1524,6 +1632,10 @@
                       "options": "qname"
                     },
                     "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Domain"
+                      },
                       {
                         "id": "links",
                         "value": [
@@ -1541,6 +1653,14 @@
                       "options": "client"
                     },
                     "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Client"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 130
+                      },
                       {
                         "id": "links",
                         "value": [
