@@ -841,7 +841,7 @@
         "spec": {
           "id": 3,
           "title": "Failed",
-          "description": "Queries answered with SERVFAIL or another error",
+          "description": "Queries answered with an error. Errors: SERVFAIL, timeouts and other failures. Refused: REFUSED answers",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -858,11 +858,52 @@
                         "name": "loki"
                       },
                       "spec": {
-                        "expr": "sum(count_over_time({container=\"bind9\", instance=~\"$instance\"} |= \"query failed\" | regexp `client @\\S+ (?P\u003cclient\u003e[^#]+)#\\d+ \\(\\S+\\): query failed \\((?P\u003crcode\u003e[^)]+)\\) for (?P\u003cqname\u003e[^/]+)/\\S+/(?P\u003cqtype\u003e\\S+)` | client=~\"$client\" | qname=~\"(?i).*$domain.*\" [$__range]))",
-                        "queryType": "instant"
+                        "expr": "sum(count_over_time({container=\"bind9\", instance=~\"$instance\"} |= \"query failed\" | regexp `client @\\S+ (?P\u003cclient\u003e[^#]+)#\\d+ \\(\\S+\\): query failed \\((?P\u003crcode\u003e[^)]+)\\) for (?P\u003cqname\u003e[^/]+)/\\S+/(?P\u003cqtype\u003e\\S+)` | client=~\"$client\" | qname=~\"(?i).*$domain.*\" [$__range])) or vector(0)",
+                        "queryType": "instant",
+                        "legendFormat": "Total"
                       }
                     },
                     "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "loki"
+                      },
+                      "spec": {
+                        "expr": "sum(count_over_time({container=\"bind9\", instance=~\"$instance\"} |= \"query failed\" | regexp `client @\\S+ (?P\u003cclient\u003e[^#]+)#\\d+ \\(\\S+\\): query failed \\((?P\u003crcode\u003e[^)]+)\\) for (?P\u003cqname\u003e[^/]+)/\\S+/(?P\u003cqtype\u003e\\S+)` | rcode!=\"REFUSED\" | client=~\"$client\" | qname=~\"(?i).*$domain.*\" [$__range])) or vector(0)",
+                        "queryType": "instant",
+                        "legendFormat": "Errors"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "loki"
+                      },
+                      "spec": {
+                        "expr": "sum(count_over_time({container=\"bind9\", instance=~\"$instance\"} |= \"query failed\" | regexp `client @\\S+ (?P\u003cclient\u003e[^#]+)#\\d+ \\(\\S+\\): query failed \\((?P\u003crcode\u003e[^)]+)\\) for (?P\u003cqname\u003e[^/]+)/\\S+/(?P\u003cqtype\u003e\\S+)` | rcode=\"REFUSED\" | client=~\"$client\" | qname=~\"(?i).*$domain.*\" [$__range])) or vector(0)",
+                        "queryType": "instant",
+                        "legendFormat": "Refused"
+                      }
+                    },
+                    "refId": "C",
                     "hidden": false
                   }
                 }
@@ -886,7 +927,8 @@
                   "fields": "",
                   "values": false
                 },
-                "textMode": "value"
+                "textMode": "value_and_name",
+                "orientation": "vertical"
               },
               "fieldConfig": {
                 "defaults": {
@@ -897,7 +939,23 @@
                   },
                   "noValue": "0"
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Refused"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "purple",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
