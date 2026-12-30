@@ -346,7 +346,8 @@
                 ]
               }
             }
-          }
+          },
+          "description": "Includes names blocked by rpz.block, which are answered with NXDOMAIN; compare with Top blocked"
         }
       },
       "panel-12": {
