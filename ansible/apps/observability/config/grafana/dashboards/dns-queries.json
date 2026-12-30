@@ -949,32 +949,12 @@
                         "name": "loki"
                       },
                       "spec": {
-                        "expr": "sum(count_over_time({container=\"bind9\", instance=~\"$instance\"} |= \"query failed\" | regexp `client @\\S+ (?P\u003cclient\u003e[^#]+)#\\d+ \\(\\S+\\): query failed \\((?P\u003crcode\u003e[^)]+)\\) for (?P\u003cqname\u003e[^/]+)/\\S+/(?P\u003cqtype\u003e\\S+)` | client=~\"$client\" | qname=~\"(?i).*$domain.*\" [$__range])) or vector(0)",
-                        "queryType": "instant",
-                        "legendFormat": "Total"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "loki",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "loki"
-                      },
-                      "spec": {
                         "expr": "sum(count_over_time({container=\"bind9\", instance=~\"$instance\"} |= \"query failed\" | regexp `client @\\S+ (?P\u003cclient\u003e[^#]+)#\\d+ \\(\\S+\\): query failed \\((?P\u003crcode\u003e[^)]+)\\) for (?P\u003cqname\u003e[^/]+)/\\S+/(?P\u003cqtype\u003e\\S+)` | rcode!=\"REFUSED\" | client=~\"$client\" | qname=~\"(?i).*$domain.*\" [$__range])) or vector(0)",
                         "queryType": "instant",
                         "legendFormat": "Errors"
                       }
                     },
-                    "refId": "B",
+                    "refId": "A",
                     "hidden": false
                   }
                 },
@@ -994,7 +974,7 @@
                         "legendFormat": "Refused"
                       }
                     },
-                    "refId": "C",
+                    "refId": "B",
                     "hidden": false
                   }
                 }
