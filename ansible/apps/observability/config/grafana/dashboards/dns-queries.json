@@ -1014,9 +1014,32 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "Refused"
+                      "options": "Value #A"
                     },
                     "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Errors"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Value #B"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Refused"
+                      },
                       {
                         "id": "color",
                         "value": {
