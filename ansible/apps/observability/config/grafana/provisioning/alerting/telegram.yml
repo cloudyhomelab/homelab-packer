@@ -1,4 +1,5 @@
-# Grafana expands $VARS anywhere in provisioning files; a literal dollar must be written $$
+# Grafana expands $VARS in most provisioning fields, but not in templates and rule annotations: a $$ there
+# stays literal, and an invalid template stops Grafana at start
 apiVersion: 1
 
 templates:
@@ -25,8 +26,8 @@ templates:
       {{- with .CommonLabels.instance }}
       🖥 <code>{{ . | html }}</code>
       {{- end }}
-      {{- range $$i, $$alert := .Alerts.Firing }}{{ if lt $$i 5 }}
-      •{{ template "telegram.names" $$alert }} <a href="{{ $$alert.SilenceURL | html }}">silence</a>
+      {{- range $i, $alert := .Alerts.Firing }}{{ if lt $i 5 }}
+      •{{ template "telegram.names" $alert }} <a href="{{ $alert.SilenceURL | html }}">silence</a>
       {{- end }}{{ end }}
       {{- if gt (len .Alerts.Firing) 5 }}
       … {{ len .Alerts.Firing }} firing in total
@@ -35,8 +36,8 @@ templates:
 
       🟢 <b>Resolved</b>
       {{- end }}
-      {{- range $$i, $$alert := .Alerts.Resolved }}{{ if lt $$i 5 }}
-      {{- with tmpl.Exec "telegram.names" $$alert }}
+      {{- range $i, $alert := .Alerts.Resolved }}{{ if lt $i 5 }}
+      {{- with tmpl.Exec "telegram.names" $alert }}
       •{{ . }}
       {{- end }}{{ end }}{{ end }}
       {{- if gt (len .Alerts.Resolved) 5 }}
