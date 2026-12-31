@@ -5,18 +5,48 @@ templates:
   - orgId: 1
     name: telegram
     # only names, no values or details: messages are readable by Telegram
+    # HTML, so every label goes through html; Grafana cuts the message at 4096 characters, link
+    # targets included, and Telegram rejects a tag cut in half, hence the limit of 5 per section
     template: |
-      {{ define "telegram.minimal" -}}
-      {{ range .Alerts -}}
-      [{{ .Status | toUpper }}] {{ .Labels.alertname }}:
-      {{- with .Labels.instance }} {{ . }}{{ end }}
-      {{- with .Labels.name }} {{ . }}{{ end }}
-      {{- with .Labels.mountpoint }} {{ . }}{{ end }}
-      {{- with .Labels.serial_number }} {{ . }}{{ end }}
-      {{- with .Labels.rulename }} {{ . }}{{ end }}
-      {{- with .Labels.image }} {{ . }}{{ end }}
-      {{ end -}}
-      {{ .ExternalURL }}
+      {{ define "telegram.names" -}}
+      {{ with .Labels.rulename }} <code>{{ . | html }}</code>{{ end }}
+      {{- with .Labels.name }} <code>{{ . | html }}</code>{{ end }}
+      {{- with .Labels.mountpoint }} <code>{{ . | html }}</code>{{ end }}
+      {{- with .Labels.proxy }} <code>{{ . | html }}</code>{{ end }}
+      {{- with .Labels.server }} <code>{{ . | html }}</code>{{ end }}
+      {{- with .Labels.serial_number }} <code>{{ . | html }}</code>{{ end }}
+      {{- with .Labels.attribute_name }} <code>{{ . | html }}</code>{{ end }}
+      {{- with .Labels.image }} <code>{{ . | html }}</code>{{ end }}
+      {{- end }}
+
+      {{ define "telegram.message" -}}
+      {{ if .Alerts.Firing }}🔴{{ else }}🟢{{ end }} <b>{{ .CommonLabels.alertname | html }}</b>
+      {{- if not .Alerts.Firing }} (resolved){{ end }}
+      {{- with .CommonLabels.instance }}
+      🖥 <code>{{ . | html }}</code>
+      {{- end }}
+      {{- range $$i, $$alert := .Alerts.Firing }}{{ if lt $$i 5 }}
+      •{{ template "telegram.names" $$alert }} <a href="{{ $$alert.SilenceURL | html }}">silence</a>
+      {{- end }}{{ end }}
+      {{- if gt (len .Alerts.Firing) 5 }}
+      … {{ len .Alerts.Firing }} firing in total
+      {{- end }}
+      {{- if and .Alerts.Firing .Alerts.Resolved }}
+
+      🟢 <b>Resolved</b>
+      {{- end }}
+      {{- range $$i, $$alert := .Alerts.Resolved }}{{ if lt $$i 5 }}
+      {{- with tmpl.Exec "telegram.names" $$alert }}
+      •{{ . }}
+      {{- end }}{{ end }}{{ end }}
+      {{- if gt (len .Alerts.Resolved) 5 }}
+      … {{ len .Alerts.Resolved }} resolved in total
+      {{- end }}
+      {{- with index .Alerts 0 }}
+
+      <a href="{{ .GeneratorURL | html }}">Alert rule</a>
+      {{- with .DashboardURL }} · <a href="{{ . | html }}">Dashboard</a>{{ end }}
+      {{- end }}
       {{- end }}
 
 contactPoints:
@@ -28,7 +58,8 @@ contactPoints:
         settings:
           bottoken: ${TELEGRAM_BOT_TOKEN}
           chatid: "${TELEGRAM_CHAT_ID}"
-          message: '{{ template "telegram.minimal" . }}'
+          message: '{{ template "telegram.message" . }}'
+          parse_mode: HTML
           disable_web_page_preview: true
 
 policies:
