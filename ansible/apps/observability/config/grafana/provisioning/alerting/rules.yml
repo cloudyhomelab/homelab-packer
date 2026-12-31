@@ -11,12 +11,19 @@ groups:
       # a decommissioned host drops out after 24h
       - uid: host-down
         title: Host stopped reporting
+        dashboardUid: rYdddlPWk # Node Exporter Full
         condition: C
         for: 0s
         noDataState: OK
         execErrState: Error
         labels:
           maintenance: mute
+        annotations:
+          summary: >-
+            {{ $labels.instance }} has sent no host metrics for 5 minutes
+          description: >-
+            The VM is off, has lost its network, or its Alloy stopped. Check the VM console in
+            Proxmox, then alloy.service. A host removed on purpose clears by itself after 24 hours.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -38,10 +45,19 @@ groups:
 
       - uid: filesystem-full
         title: Filesystem almost full
+        dashboardUid: rYdddlPWk
+        panelId: 43
         condition: C
         for: 10m
         noDataState: OK
         execErrState: Error
+        annotations:
+          summary: >-
+            {{ $labels.mountpoint }} on {{ $labels.instance }} is {{ printf "%.0f" $values.A.Value
+            }}% full
+          description: >-
+            Find what grew with du -xh --max-depth=2 on the mountpoint. Mounts under /srv are NFS
+            datasets on moria, so the space is freed or extended there.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -63,12 +79,20 @@ groups:
 
       - uid: unit-failed
         title: Systemd unit failed
+        dashboardUid: rYdddlPWk
+        panelId: 298
         condition: C
         for: 2m
         noDataState: OK
         execErrState: Error
         labels:
           maintenance: mute
+        annotations:
+          summary: >-
+            {{ $labels.name }} has failed on {{ $labels.instance }}
+          description: >-
+            Read journalctl -u {{ $labels.name }} on the host, or its journal in Loki. The alert
+            clears once the unit starts again or systemctl reset-failed is run.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -88,10 +112,18 @@ groups:
 
       - uid: memory-low
         title: Memory low
+        dashboardUid: rYdddlPWk
+        panelId: 78
         condition: C
         for: 15m
         noDataState: OK
         execErrState: Error
+        annotations:
+          summary: >-
+            {{ $labels.instance }} has {{ printf "%.0f" $values.A.Value }}% of its memory available
+          description: >-
+            Compare the containers with podman stats and look for steady growth on the dashboard. If
+            nothing leaks, the VM needs more memory.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -122,6 +154,13 @@ groups:
         for: 0s
         noDataState: OK
         execErrState: Error
+        annotations:
+          summary: >-
+            The certificate on {{ $labels.instance }} expires in {{ printf "%.0f" $values.A.Value }}
+            days
+          description: >-
+            Renewal has been stuck for about two weeks. Check the acme units on their host first,
+            then the certificate fetch on the proxy serving this name.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -148,6 +187,13 @@ groups:
         execErrState: Error
         labels:
           maintenance: mute
+        annotations:
+          summary: >-
+            The TLS handshake with {{ $labels.instance }} has failed for 10 minutes
+          description: >-
+            The proxy is down, unreachable from the observability VM, or serves an invalid
+            certificate. Certificate expiry is not watched for this endpoint until the probe works
+            again.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -177,6 +223,13 @@ groups:
         for: 0s
         noDataState: OK
         execErrState: Error
+        annotations:
+          summary: >-
+            The proxy address trusted by {{ $labels.instance }} differs from DNS
+          description: >-
+            The journal of proxy-trust-check.service on the host shows both addresses. Either the
+            DNS record is wrong or the PROXY protocol allow list needs the new address, which means
+            an image rebuild.
         data:
           - refId: A
             relativeTimeRange: {from: 5400, to: 0}
@@ -198,12 +251,20 @@ groups:
       # one per edge backend server; MAINT covers an address that never resolved (init-addr none)
       - uid: proxy-backend-down
         title: Edge backend down
+        dashboardUid: proxies
+        panelId: 19
         condition: C
         for: 2m
         noDataState: OK
         execErrState: Error
         labels:
           maintenance: mute
+        annotations:
+          summary: >-
+            {{ $labels.instance }} cannot reach {{ $labels.server }} in {{ $labels.proxy }}
+          description: >-
+            Every site behind this backend is unavailable through the edge. Check that the ingress
+            VM is up, its Caddy is running, and its name resolves on the edge.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -230,10 +291,18 @@ groups:
       # what identifies the disk to pull
       - uid: disk-smart-failed
         title: Disk SMART health failed
+        dashboardUid: smart
+        panelId: 2
         condition: C
         for: 0s
         noDataState: OK
         execErrState: Error
+        annotations:
+          summary: >-
+            Disk {{ $labels.serial_number }} in {{ $labels.instance }} fails its SMART health check
+          description: >-
+            The disk expects to fail soon. Check the pool state and replace the disk with this
+            serial number.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -257,10 +326,20 @@ groups:
       # is failing; the 24h window keeps it firing for a day after the change
       - uid: disk-defects-growing
         title: Disk defect count growing
+        dashboardUid: smart
+        panelId: 8
         condition: C
         for: 0s
         noDataState: OK
         execErrState: Error
+        annotations:
+          summary: >-
+            Disk {{ $labels.serial_number }} in {{ $labels.instance }} gained {{ printf "%.0f"
+            $values.A.Value }} defects in 24 hours{{ with $labels.attribute_name }} ({{ . }}){{ end
+            }}
+          description: >-
+            A rising count means the disk is failing. Check the pool state, run a long SMART test
+            and have a replacement ready.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -295,10 +374,19 @@ groups:
 
       - uid: disk-nvme-warning
         title: NVMe critical warning
+        dashboardUid: smart
+        panelId: 6
         condition: C
         for: 0s
         noDataState: OK
         execErrState: Error
+        annotations:
+          summary: >-
+            NVMe disk {{ $labels.serial_number }} in {{ $labels.instance }} reports critical warning
+            {{ printf "%.0f" $values.A.Value }}
+          description: >-
+            The value is a sum of flags: 1 spare blocks low, 2 temperature, 4 reliability degraded,
+            8 read-only, 16 backup power failed. smartctl -a on the host has the details.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -322,10 +410,18 @@ groups:
       # the normalized Wear_Leveling_Count counts down from 100 as life remaining
       - uid: disk-worn
         title: SSD wear high
+        dashboardUid: smart
+        panelId: 9
         condition: C
         for: 0s
         noDataState: OK
         execErrState: Error
+        annotations:
+          summary: >-
+            SSD {{ $labels.serial_number }} in {{ $labels.instance }} has used {{ printf "%.0f"
+            $values.A.Value }}% of its rated endurance
+          description: >-
+            Not urgent: order a replacement and plan the swap before it reaches 100%.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -350,10 +446,19 @@ groups:
       # spinning disks wear faster above 50 °C; flash is rated hotter
       - uid: disk-hot
         title: Disk running hot
+        dashboardUid: smart
+        panelId: 7
         condition: C
         for: 15m
         noDataState: OK
         execErrState: Error
+        annotations:
+          summary: >-
+            Disk {{ $labels.serial_number }} in {{ $labels.instance }} is at {{ printf "%.0f"
+            $values.A.Value }} °C
+          description: >-
+            Check fans, airflow and room temperature. One hot disk points at its slot; all of them
+            at the case or the room.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -378,10 +483,19 @@ groups:
       # as host-down: lists sources that reported SMART data in the last 24h but not in the last 5m
       - uid: disk-smart-missing
         title: SMART data stopped
+        dashboardUid: smart
+        panelId: 1
         condition: C
         for: 30m
         noDataState: OK
         execErrState: Error
+        annotations:
+          summary: >-
+            {{ $labels.instance }} has sent no SMART data for over 30 minutes
+          description: >-
+            No other alert covers moria going silent. Check that moria is up, then the
+            smart-exporter app in TrueNAS: both containers running, no remote-write errors in the
+            alloy log.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -409,10 +523,19 @@ groups:
       # all four ingredients from weather/rules.yml; 3h of persistence filters single model runs
       - uid: cyclone-formation-favourable
         title: Cyclone formation conditions favourable
+        dashboardUid: weather
+        panelId: 8
         condition: C
         for: 3h
         noDataState: OK
         execErrState: Error
+        annotations:
+          summary: >-
+            {{ $labels.instance }} meets {{ printf "%.0f" $values.A.Value }} of 4 cyclone formation
+            conditions
+          description: >-
+            Warm sea, low wind shear, moist mid-levels and falling pressure have held for 3 hours.
+            This is a heuristic, not a forecast; the Weather dashboard lists the active cyclones.
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
